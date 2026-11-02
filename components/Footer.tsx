@@ -3,6 +3,7 @@ import { INSTAGRAM_HANDLE, INSTAGRAM_URL, SHOP_LINKS } from "@/lib/shop";
 
 const LINKS = [
   { label: "Kollektion", href: "/#kollektion" },
+  { label: "Workshops", href: "/workshops" },
   { label: "Handwerk", href: "/#handwerk" },
   { label: "Materialien", href: "/#materialien" },
   { label: "Geschichte", href: "/#geschichte" },
@@ -15,6 +16,7 @@ const LINKS = [
 // Instagram steht mit Logo prominent links unter der Marke.
 const LEGAL: { label: string; href: string; external?: boolean }[] = [
   { label: "Versand", href: SHOP_LINKS.footerVersand },
+  { label: "Teilnahmebedingungen", href: "/workshops/teilnahmebedingungen" },
   { label: "Impressum", href: "/impressum" },
   { label: "Datenschutz", href: "/datenschutz" },
 ];

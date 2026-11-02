@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
 import LegalShell from "@/components/LegalShell";
+import { CAL_LINK } from "@/lib/workshop";
+
+// Die Abschnitte zur Workshop-Buchung passen sich automatisch an:
+// mit cal.com-Link (lib/workshop.ts → CAL_LINK) die Texte zu cal.com und
+// Google Kalender, ohne Link die Texte zum eigenen Anfrageformular.
 
 // Für Besucher immer über den Footer erreichbar, aber nicht in Google;
 // Links werden weiter verfolgt.
@@ -95,17 +100,103 @@ export default function DatenschutzPage() {
         </p>
       </section>
 
+      {CAL_LINK ? (
+        <>
+          <section>
+            <Label>Workshop-Buchung über cal.com</Label>
+            <p>
+              Für die Terminverwaltung unserer Workshops nutzen wir den Dienst cal.com
+              der Cal.com, Inc., 2261 Market Street #4382, San Francisco, CA 94114,
+              USA. Die freien Termine im Buchungsformular fragt unser Server bei
+              cal.com ab. Dabei werden keine Daten über dich übertragen, und dein
+              Browser stellt keine Verbindung zu cal.com her.
+            </p>
+            <p className="mt-3">
+              Erst wenn du eine Anfrage absendest, übermitteln wir deine Angaben an
+              cal.com: Name und E-Mail-Adresse, den gewählten Termin, ob du allein
+              oder zu zweit kommst (ggf. mit dem Namen der zweiten Person), die
+              gewünschte Zahlungsart, freiwillige Angaben zu Unverträglichkeiten oder
+              veganer Ernährung sowie deine Nachricht. cal.com trägt die Anfrage in
+              unseren Kalender ein und schickt dir und uns E-Mails zur Anfrage und zur
+              Bestätigung. Wir nutzen diese Daten, um den Termin zu bestätigen und den
+              Workshop vorzubereiten, durchzuführen und abzurechnen.
+            </p>
+            <p className="mt-3">
+              Rechtsgrundlage ist die Durchführung des Vertrags bzw. vorvertraglicher
+              Maßnahmen (Art. 6 Abs. 1 lit. b DSGVO). cal.com verarbeitet die Daten in
+              unserem Auftrag; der
+              Vertrag zur Auftragsverarbeitung ist Teil der Nutzungsbedingungen von
+              cal.com. Die Verarbeitung findet in den USA statt. Cal.com ist nach
+              eigenen Angaben unter dem EU-U.S. Data Privacy Framework zertifiziert;
+              ergänzend gelten die Standardvertragsklauseln der EU-Kommission. Mehr
+              dazu in der{" "}
+              <a
+                href="https://cal.com/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-underline text-ink"
+              >
+                Datenschutzerklärung von cal.com
+              </a>
+              .
+            </p>
+          </section>
+
+          <section>
+            <Label>Google Kalender</Label>
+            <p>
+              Workshop-Buchungen werden in unseren Google Kalender eingetragen, und
+              cal.com gleicht freie Zeiten mit diesem Kalender ab, damit es keine
+              Doppelbuchungen gibt. Dabei werden insbesondere dein Name, deine
+              E-Mail-Adresse und der Termin an Google übermittelt (Google Ireland
+              Limited, Gordon House, Barrow Street, Dublin 4, Irland). Google kann
+              Daten auch in den USA verarbeiten und ist unter dem EU-U.S. Data
+              Privacy Framework zertifiziert. Rechtsgrundlage ist Art. 6 Abs. 1
+              lit. b DSGVO.
+            </p>
+          </section>
+        </>
+      ) : (
+        <section>
+          <Label>Workshop-Anfrage per Formular</Label>
+          <p>
+            Workshop-Anfragen über das Formular auf der Workshop-Seite übermitteln
+            wir ebenfalls über Web3Forms an unser E-Mail-Postfach. Verarbeitet
+            werden der gewünschte Termin, ob du allein oder zu zweit kommst, die
+            Namen der Teilnehmenden, deine E-Mail-Adresse, die gewünschte
+            Zahlungsart, freiwillige Angaben zu Unverträglichkeiten oder veganer
+            Ernährung und deine Nachricht – zur Bestätigung, Vorbereitung,
+            Durchführung und Abrechnung des Workshops (Art. 6 Abs. 1 lit. b DSGVO).
+          </p>
+        </section>
+      )}
+
+      <section>
+        <Label>Angaben zu Unverträglichkeiten</Label>
+        <p>
+          Angaben zu Unverträglichkeiten oder veganer Ernährung sind freiwillig.
+          Soweit es sich um Gesundheitsdaten handelt, verarbeiten wir sie nur mit
+          deiner ausdrücklichen Einwilligung (Art. 9 Abs. 2 lit. a DSGVO), die du
+          mit der freiwilligen Angabe erteilst. Wir nutzen sie ausschließlich, um
+          die Snacks am Workshoptag darauf abzustimmen, und löschen sie, sobald sie
+          dafür nicht mehr benötigt werden. Du kannst die Einwilligung jederzeit mit
+          Wirkung für die Zukunft widerrufen.
+        </p>
+      </section>
+
       <section>
         <Label>Empfänger & Drittlandübermittlung</Label>
         <p>
           Eingesetzte Dienstleister sind Vercel (Hosting), Web3Forms
-          (Formularversand) und Google/Gmail (E-Mail-Empfang). Diese
-          verarbeiten Daten ganz oder teilweise in den USA. Soweit eine
-          Übermittlung in die USA stattfindet, stützt sie sich auf
-          Standardvertragsklauseln bzw. – beim Formular – auf deine
-          ausdrückliche Einwilligung (Art. 49 Abs. 1 lit. a DSGVO). Ein
-          gleichwertiges Datenschutzniveau wie in der EU kann dabei nicht in
-          jedem Fall garantiert werden.
+          (Formularversand) und Google (E-Mail-Postfach über Gmail
+          {CAL_LINK ? " sowie Google Kalender" : ""})
+          {CAL_LINK ? ", für Workshop-Buchungen außerdem cal.com (Terminbuchung)" : ""}.
+          Diese verarbeiten Daten ganz oder teilweise in den USA. Soweit eine
+          Übermittlung in die USA stattfindet, stützt sie sich auf das EU-U.S.
+          Data Privacy Framework, auf Standardvertragsklauseln bzw. – beim
+          Formular – auf deine ausdrückliche Einwilligung (Art. 49 Abs. 1 lit. a
+          DSGVO). Ein gleichwertiges Datenschutzniveau wie in der EU kann dabei
+          nicht in jedem Fall garantiert werden.
         </p>
       </section>
 
@@ -115,6 +206,9 @@ export default function DatenschutzPage() {
           Wir speichern personenbezogene Daten nur so lange, wie es für den
           jeweiligen Zweck erforderlich ist oder gesetzliche Aufbewahrungsfristen es verlangen. Anfragen werden gelöscht, sobald sie
           abschließend bearbeitet sind und keine Aufbewahrungspflicht besteht.
+          Daten zu Workshop-Buchungen speichern wir, bis der Workshop
+          stattgefunden hat und abgerechnet ist; Rechnungen bewahren wir so lange
+          auf, wie es die gesetzlichen Aufbewahrungsfristen verlangen.
         </p>
       </section>
 
@@ -131,8 +225,8 @@ export default function DatenschutzPage() {
         <Label>Cookies & Tracking</Label>
         <p>
           Diese Website setzt keine nicht notwendigen Cookies und verwendet
-          weder Analyse- noch Tracking- oder Marketing-Dienste. Ein
-          Cookie-Banner ist daher nicht erforderlich.
+          weder Analyse- noch Tracking- oder Marketing-Dienste.
+          Ein Cookie-Banner ist daher nicht erforderlich.
         </p>
       </section>
 

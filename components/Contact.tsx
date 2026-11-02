@@ -1,31 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import InstagramIcon from "./InstagramIcon";
+import { sendeFormular } from "@/lib/formular";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL, SHOP_LINKS } from "@/lib/shop";
 
 /*
-  KONTAKTFORMULAR — Anbindung an Web3Forms (kein Backend nötig)
+  KONTAKTFORMULAR — Versand über Web3Forms (kein Backend nötig)
   ------------------------------------------------------------
-  1. Konto erstellen: https://web3forms.com  (kostenlos)
-  2. Als Empfänger-E-Mail info@loefflersoul.de hinterlegen.
-  3. Den "Access Key" kopieren.
-  4. Lege im Projekt eine Datei .env.local an und trage ein:
-        NEXT_PUBLIC_WEB3FORMS_KEY=dein-access-key
-     (Alternativ direkt unten in ACCESS_KEY_FALLBACK eintragen.)
-
-  Hinweis: Mit Web3Forms gehen alle Anfragen automatisch an die
-  im Dashboard hinterlegte Adresse (info@loefflersoul.de).
+  Zugangsschlüssel und Versand stehen in lib/formular.ts (gemeinsam mit
+  dem Anfrageformular der Workshops). Alle Anfragen gehen an die Adresse,
+  für die der Web3Forms-Schlüssel angelegt ist (loefflersoul@gmail.com).
   Eine Formspree-Alternative findest du in der README.
 */
 
-const ACCESS_KEY_FALLBACK = "00beb058-fe7f-490b-a108-b20a3b24f92d";
-const ACCESS_KEY =
-  process.env.NEXT_PUBLIC_WEB3FORMS_KEY || ACCESS_KEY_FALLBACK;
+/** Anliegen für Workshops – wird über /?anliegen=workshop#kontakt vorausgewählt */
+const WORKSHOP_ANLIEGEN = "Workshop / Gruppenanfrage";
 
 const INTERESSEN = [
   "Sonderanfertigung",
   "Frage zu einer Tasche",
+  WORKSHOP_ANLIEGEN,
   "Presse / Kooperation",
   "Feedback zu neuen Entwürfen",
   "Sonstiges",
@@ -36,6 +31,14 @@ type Status = "idle" | "loading" | "success" | "error";
 export default function Contact() {
   const [status, setStatus] = useState<Status>("idle");
   const [errorMsg, setErrorMsg] = useState("");
+  const [anliegen, setAnliegen] = useState("");
+
+  // Kommt man von der Workshop-Seite (…?anliegen=workshop#kontakt), ist
+  // das passende Anliegen schon ausgewählt.
+  useEffect(() => {
+    const wunsch = new URLSearchParams(window.location.search).get("anliegen");
+    if (wunsch === "workshop") setAnliegen(WORKSHOP_ANLIEGEN);
+  }, []);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -45,51 +48,24 @@ export default function Contact() {
     const form = e.currentTarget;
     const data = new FormData(form);
 
-    // Sicherheitsnetz, falls der Key noch nicht gesetzt wurde
-    if (!ACCESS_KEY || ACCESS_KEY === "DEIN-WEB3FORMS-ACCESS-KEY") {
-      setStatus("error");
-      setErrorMsg(
-        "Das Formular ist noch nicht verbunden. Bitte trage deinen Web3Forms-Access-Key ein (siehe README)."
-      );
-      return;
-    }
-
-    const payload = {
-      access_key: ACCESS_KEY,
+    const ergebnis = await sendeFormular({
       subject: `Neue Anfrage über loefflersoul.de — ${data.get("interesse")}`,
       from_name: "loefflersoul.de",
-      replyto: data.get("email"),
-      name: data.get("name"),
-      email: data.get("email"),
-      interesse: data.get("interesse"),
-      message: data.get("message"),
-      botcheck: data.get("botcheck"),
-    };
+      replyto: data.get("email") as string,
+      name: data.get("name") as string,
+      email: data.get("email") as string,
+      interesse: data.get("interesse") as string,
+      message: data.get("message") as string,
+      botcheck: data.get("botcheck") as string,
+    });
 
-    try {
-      const res = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
-      const result = await res.json();
-      if (result.success) {
-        setStatus("success");
-        form.reset();
-      } else {
-        setStatus("error");
-        setErrorMsg(
-          result.message || "Etwas ist schiefgelaufen. Bitte versuche es erneut."
-        );
-      }
-    } catch {
+    if (ergebnis.ok) {
+      setStatus("success");
+      form.reset();
+      setAnliegen("");
+    } else {
       setStatus("error");
-      setErrorMsg(
-        "Verbindung fehlgeschlagen. Bitte versuche es später noch einmal oder schreibe uns direkt per E-Mail."
-      );
+      setErrorMsg(ergebnis.meldung);
     }
   }
 
@@ -118,9 +94,15 @@ export default function Contact() {
             >
               im Shop
             </a>
-            . Für Sonderanfertigungen, Fragen zu einer Tasche, Presse oder
-            einfach ein paar Worte zur Marke — wir freuen uns über jede Nachricht
-            und antworten persönlich.
+            . Für Sonderanfertigungen, Fragen zu einer Tasche oder zu{" "}
+            <a
+              href="/workshops"
+              className="text-ink underline decoration-ink/30 underline-offset-4 transition-colors duration-300 hover:decoration-ink"
+            >
+              Workshops
+            </a>
+            , Presse oder einfach ein paar Worte zur Marke — wir freuen uns über
+            jede Nachricht und antworten persönlich.
           </p>
           <div className="mt-10 border-t border-line pt-6">
             <p className={labelClass}>Direkt per E-Mail</p>
@@ -164,7 +146,8 @@ export default function Contact() {
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} noValidate>
+            <form onSubmit={handleSubmit}>
+              {/* Pflichtfelder prüft der Browser (required) */}
               {/* Honeypot gegen Spam – für Menschen unsichtbar */}
               <input
                 type="checkbox"
@@ -214,7 +197,8 @@ export default function Contact() {
                   id="interesse"
                   name="interesse"
                   required
-                  defaultValue=""
+                  value={anliegen}
+                  onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setAnliegen(e.target.value)}
                   className={`${fieldClass} appearance-none`}
                 >
                   <option value="" disabled>
@@ -238,7 +222,11 @@ export default function Contact() {
                   required
                   rows={5}
                   className={`${fieldClass} resize-none`}
-                  placeholder="Worum geht es?"
+                  placeholder={
+                    anliegen === WORKSHOP_ANLIEGEN
+                      ? "z. B. wie viele ihr seid, Wunschtermine und deine Fragen zum Workshop"
+                      : "Worum geht es?"
+                  }
                 />
               </div>
 

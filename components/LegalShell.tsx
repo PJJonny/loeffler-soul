@@ -4,9 +4,15 @@ import Footer from "./Footer";
 
 export default function LegalShell({
   title,
+  zurueck = { href: "/", label: "Startseite" },
+  stand,
   children,
 }: {
   title: string;
+  /** Rücksprung oben rechts, Standard: Startseite */
+  zurueck?: { href: string; label: string };
+  /** optional: „Stand: …“ unter der Überschrift */
+  stand?: string;
   children: React.ReactNode;
 }) {
   return (
@@ -17,10 +23,10 @@ export default function LegalShell({
             <Logo />
           </Link>
           <Link
-            href="/"
+            href={zurueck.href}
             className="link-underline text-[0.72rem] uppercase tracking-wide text-ink"
           >
-            ← Startseite
+            ← {zurueck.label}
           </Link>
         </div>
       </header>
@@ -30,6 +36,7 @@ export default function LegalShell({
           <h1 className="font-display text-3xl font-normal text-ink sm:text-4xl">
             {title}
           </h1>
+          {stand ? <p className="mt-3 text-sm text-stone">Stand: {stand}</p> : null}
 
           <div className="legal-content mt-10 space-y-8 text-[0.95rem] leading-relaxed text-ink/80">
             {children}

@@ -7,13 +7,15 @@ import { INSTAGRAM_HANDLE, INSTAGRAM_URL, SHOP_LINKS } from "@/lib/shop";
 
 const NAV = [
   { label: "Kollektion", href: "/#kollektion" },
+  { label: "Workshops", href: "/workshops" },
   { label: "Handwerk", href: "/#handwerk" },
   { label: "Materialien", href: "/#materialien" },
   { label: "Geschichte", href: "/#geschichte" },
   { label: "Kontakt", href: "/#kontakt" },
 ];
 
-export default function Header() {
+/** current: hebt den Menüpunkt der aktuellen Unterseite hervor (z. B. "/workshops") */
+export default function Header({ current }: { current?: string }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -53,12 +55,16 @@ export default function Header() {
         </a>
 
         {/* Desktop-Navigation */}
-        <ul className="hidden items-center gap-8 lg:flex xl:gap-10">
+        {/* 1024–1279 px etwas enger, damit sechs Punkte neben Logo und Shop passen */}
+        <ul className="hidden items-center gap-5 lg:flex xl:gap-9">
           {NAV.map((item) => (
             <li key={item.href}>
               <a
                 href={item.href}
-                className="link-underline text-[0.8rem] uppercase tracking-wide text-ink/80 transition-colors hover:text-ink"
+                aria-current={current === item.href ? "page" : undefined}
+                className={`link-underline whitespace-nowrap text-[0.74rem] uppercase tracking-wide transition-colors hover:text-ink xl:text-[0.8rem] ${
+                  current === item.href ? "text-ink" : "text-ink/80"
+                }`}
               >
                 {item.label}
               </a>
@@ -86,7 +92,7 @@ export default function Header() {
               Auch am Handy sichtbar; bei offenem Menü übernimmt der Button im Menü. */}
           <a
             href={SHOP_LINKS.headerButton}
-            className={`border px-4 py-2 text-[0.66rem] uppercase tracking-eyebrow transition-colors duration-300 sm:px-5 sm:py-2.5 sm:text-[0.72rem] ${
+            className={`whitespace-nowrap border px-4 py-2 text-[0.66rem] uppercase tracking-eyebrow transition-colors duration-300 sm:px-5 sm:py-2.5 sm:text-[0.72rem] ${
               open ? "invisible" : "inline-block"
             } ${
               scrolled
@@ -138,7 +144,10 @@ export default function Header() {
               <a
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className="block py-4 font-display text-2xl text-ink"
+                aria-current={current === item.href ? "page" : undefined}
+                className={`block py-4 font-display text-2xl ${
+                  current === item.href ? "text-cognac-deep" : "text-ink"
+                }`}
               >
                 {item.label}
               </a>

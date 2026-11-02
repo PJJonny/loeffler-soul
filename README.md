@@ -101,9 +101,11 @@ Das Formular funktioniert **ohne eigenen Server**. Empfohlen ist **Web3Forms**
 (kostenlos, anfängerfreundlich). Anfragen landen automatisch in deinem
 E-Mail-Postfach.
 
-1. Konto anlegen auf <https://web3forms.com> und
-   `info@loefflersoul.de` als Empfängeradresse hinterlegen.
-2. Den **Access Key** kopieren.
+1. Auf <https://web3forms.com> die Empfängeradresse eingeben – der
+   **Access Key** kommt per E-Mail an genau diese Adresse. Web3Forms schickt
+   alle Formulare an die Adresse, für die der Schlüssel angelegt wurde.
+   Der Schlüssel im Projekt gehört zu **loefflersoul@gmail.com**.
+2. Den **Access Key** kopieren (nur nötig, wenn du ihn wechseln willst).
 3. Im Projekt eine Datei **`.env.local`** anlegen (neben `package.json`) mit:
 
    ```bash
@@ -113,8 +115,9 @@ E-Mail-Postfach.
 4. Entwicklungsserver neu starten (`npm run dev`). Fertig — Anfragen kommen
    per E-Mail an.
 
-> Solange kein Key gesetzt ist, zeigt das Formular einen freundlichen Hinweis
-> an, statt eine leere Anfrage zu verschicken.
+> Ohne `.env.local` gilt der Schlüssel in `lib/formular.ts`. Dort steht der
+> Versand für beide Formulare (Kontakt und Workshop-Anfrage) – beide kommen
+> bei loefflersoul@gmail.com an.
 
 **Auf Vercel:** den Key dort unter *Settings → Environment Variables*
 eintragen (Name `NEXT_PUBLIC_WEB3FORMS_KEY`), siehe Abschnitt 4.
@@ -125,10 +128,9 @@ Falls du lieber Formspree nutzt:
 
 1. Konto auf <https://formspree.io>, neues Formular anlegen → du erhältst eine
    Endpunkt-URL wie `https://formspree.io/f/xxxxxx`.
-2. In `components/Contact.tsx` die `fetch`-Adresse in der Funktion
-   `handleSubmit` auf deine Formspree-URL ändern und im Body statt
-   `access_key` einfach die Felder (`name`, `email`, `interesse`, `message`)
-   senden. Formspree akzeptiert auch direkt das `FormData`-Objekt.
+2. In `lib/formular.ts` die `fetch`-Adresse in `sendeFormular` auf deine
+   Formspree-URL ändern und im Body den Eintrag `access_key` weglassen.
+   Das gilt dann für beide Formulare.
 
 ---
 
@@ -150,7 +152,8 @@ Falls du lieber Formspree nutzt:
    Build-Einstellungen passen out of the box.
 
 3. **Umgebungsvariable setzen:** unter *Settings → Environment Variables*
-   `NEXT_PUBLIC_WEB3FORMS_KEY` mit deinem Access Key hinzufügen.
+   `NEXT_PUBLIC_WEB3FORMS_KEY` mit deinem Access Key hinzufügen. Optional
+   `CAL_API_KEY` für „ein Workshop pro Tag“ (siehe Abschnitt 7).
 
 4. **Deploy** klicken. Nach wenigen Minuten ist die Seite unter einer
    `*.vercel.app`-Adresse live.
@@ -175,6 +178,7 @@ Falls du lieber Formspree nutzt:
 | Kollektion (Karten, Maße)   | `components/Collection.tsx`                   |
 | Neue Entwürfe („Aus dem Atelier“) | `components/Innovation.tsx`             |
 | Galerie „Getragen“          | `components/Worn.tsx`                         |
+| Workshops (Seite, Preise, Buchung) | `lib/workshop.ts`, `components/workshop/` – siehe Abschnitt 7 |
 | Großansicht der Fotos       | `components/Lightbox.tsx`                     |
 | Instagram-Logo              | `components/InstagramIcon.tsx`                |
 | Google: Titel, Beschreibung, Vorschaubild, strukturierte Daten | `lib/site.ts` |
@@ -231,6 +235,140 @@ entstehen in `lib/shop.ts` (`SHOP_LINKS`).
 
 ---
 
+## 7. Workshops & cal.com
+
+Die Seite **`/workshops`** stellt den Workshop „Dein eigenes Portemonnaie von
+Hand nähen“ vor: Einstieg, Ergebnis, Ablauf (Schritt 01–06), Preise, Anfrage
+und Fragen. Alle Texte sprechen in der Ich-Form (Alina gibt den Workshop
+allein). Im Menü steht „Workshops“ an zweiter Stelle, auf der Startseite gibt
+es nach „Handwerk“ einen Hinweis darauf.
+
+| Was | Wo |
+| --- | --- |
+| Preise, Personen, Startzeiten, Ablauf, Zahlung, Storno, Sicherheit | `lib/workshop.ts` |
+| Texte der Abschnitte, Fragen & Antworten | `components/workshop/WorkshopSeite.tsx` |
+| Buchungsformular | `components/workshop/WorkshopBuchung.tsx` |
+| Anbindung an cal.com (freie Termine, Buchung) | `lib/calcom.ts`, `app/api/workshop/termine`, `app/api/workshop/buchen` |
+| Teilnahmebedingungen | `app/workshops/teilnahmebedingungen/page.tsx` |
+| Hinweis auf der Startseite | `components/WorkshopTeaser.tsx` |
+| Fotos | `public/workshop-hero.jpg` (zugeklappt, 3:4), Galerie: `workshop-karten.jpg`, `workshop-offen.jpg`, `workshop-innen.jpg` (je 3:2), `workshop-naht.jpg` (Detail, 3:4); Vorschaubild beim Teilen: `workshop-og.jpg` (1200 × 630). `workshop-offen.jpg` zeigt auch der Hinweis auf der Startseite. |
+
+**Personen & Preise:** allein 199 €, zu zweit 129 € pro Person (258 €).
+Mehr als zwei Personen passen nicht ins Atelier – Gruppen fragen über das
+Kontaktformular der Startseite an (Link `KONTAKT_WORKSHOP_LINK` in
+`lib/workshop.ts`; das Anliegen „Workshop / Gruppenanfrage“ ist dann schon
+ausgewählt), dafür wird in einen größeren Raum ausgewichen. Wird das Atelier größer: `PREISE` und
+`MAX_PERSONEN` in `lib/workshop.ts` erweitern.
+
+**Dauer & Modelle:** Der Workshop dauert ca. 4 Stunden (`ECKDATEN` in
+`lib/workshop.ts`). Die Teilnehmenden wählen aus verschiedenen Schnittmustern –
+nur für Karten oder mit Münzfach (`MODELL_TEXT` für „Dein Ergebnis“ und die
+Fragen; außerdem erwähnt im Ablauf-Schritt 02 und in den Teilnahmebedingungen). Fotos der
+einzelnen Modelle gibt es noch nicht; die Galerie zeigt „eines der Modelle“.
+Sobald Fotos da sind, kann eine Modellauswahl mit Bildern ergänzt werden.
+
+### Buchung: eigenes Formular mit Live-Terminen aus cal.com
+
+Gebucht wird über das Formular auf der Workshop-Seite: Tag, Startzeit, allein
+oder zu zweit (bei zwei Personen beide Namen), E-Mail, Zahlung,
+Unverträglichkeiten/vegan und Sonstiges.
+
+- **Freie Termine kommen live aus cal.com** (Termintyp
+  **https://cal.com/alina-loeffler/workshop**, in `lib/workshop.ts` als
+  `CAL_LINK`). cal.com ist mit Alinas Google Kalender verbunden: Im Formular
+  sind nur Tage und Uhrzeiten wählbar, die dort frei sind.
+- **Jede Anfrage wird direkt in cal.com eingetragen.** cal.com prüft dabei
+  noch einmal, ob der Termin frei ist – ein vergebener Termin lässt sich nicht
+  noch einmal buchen. War jemand schneller, sagt das Formular Bescheid, lädt
+  die freien Termine neu, und die übrigen Angaben bleiben stehen.
+- Alle Angaben aus dem Formular stehen in cal.com in den **Notizen** der
+  Buchung (Personen, Namen, Preis, Zahlung, Unverträglichkeiten, Sonstiges).
+  cal.com schickt der Kundin eine Eingangsbestätigung und Alina eine E-Mail
+  zum Annehmen oder Ablehnen. Erst mit dem Annehmen ist der Termin fest.
+- Technisch fragt die Website cal.com über eigene Schnittstellen ab
+  (`app/api/workshop/termine`, `app/api/workshop/buchen`, Code in
+  `lib/calcom.ts`). Besucher haben keinen direkten Kontakt zu cal.com; ihre
+  Daten gehen erst beim Absenden dorthin. Ein Einwilligungs-Hinweis vorab ist
+  deshalb nicht nötig.
+- **Verbindung prüfen:** Nach dem Hochladen
+  `www.loefflersoul.de/api/workshop/termine` im Browser öffnen. Dort stehen
+  die freien Termine der nächsten 60 Tage, z. B.
+  `{"tage":{"2026-11-05":[{"zeit":"11:00",…}]}}`. Steht dort ein Fehler: in
+  Vercel unter **Logs** nach „[workshop]“ suchen.
+- **Teilnahmebedingungen:** eigene Seite `/workshops/teilnahmebedingungen`
+  (`app/workshops/teilnahmebedingungen/page.tsx`), verlinkt im Formular, in
+  den Fragen und im Footer. Preise, Zahlung, Storno und Sicherheit kommen aus
+  `lib/workshop.ts`.
+- **Datenschutz:** `app/datenschutz/page.tsx` enthält Abschnitte zu cal.com,
+  Google Kalender und zu Angaben über Unverträglichkeiten. Sie schalten sich
+  automatisch passend zu `CAL_LINK` um.
+- Der Vertrag zur Auftragsverarbeitung mit cal.com ist laut cal.com Teil der
+  Nutzungsbedingungen jedes Kontos (auch kostenlos); eine Kopie gibt es unter
+  <https://cal.com/dpa>.
+
+#### Einstellungen im cal.com-Termintyp „Workshop“
+
+Wichtig, sonst passen die angebotenen Zeiten nicht zu den Texten der Website.
+(Stand 2. November 2026 liefen noch die Standard-Einstellungen: Montag bis
+Freitag, Start 9 und 13 Uhr, kein Mindestvorlauf, keine Tagesgrenze, buchbar
+61 Tage im Voraus, „Zusätzliche Notizen“ ausgeblendet.)
+
+1. Dauer **240 Minuten**; Ort: „Mein Atelier in Konstanz am Münsterplatz –
+   die genaue Adresse folgt mit der Bestätigung“.
+2. Verfügbarkeit: eigener Zeitplan **Montag bis Sonntag, 11:00–21:00**.
+3. Unter **Grenzen** (engl. „Limits“):
+   - Zeitfenster-Intervall (engl. „Time-slot intervals“) **60 Minuten** →
+     Start um 11, 12, … 17 Uhr
+   - Mindestvorlauf **2 Tage**
+   - Buchungshäufigkeit begrenzen: **1 pro Tag**
+   - Zukünftige Buchungen begrenzen: **6 Monate**
+4. Unter **Erweitert** (engl. „Advanced“): **„Bestätigung erforderlich“
+   einschalten**. Die Option, dass unbestätigte Buchungen das Zeitfenster
+   weiter blockieren, **eingeschaltet lassen** (Standard) – so hält eine
+   offene Anfrage den Termin frei.
+5. Buchungsfragen: **keine zusätzlichen Pflichtfragen anlegen** – die
+   Website schickt alle Angaben in den Notizen. Falls Fragen aus einer
+   früheren Anleitung schon angelegt sind (Personen, Zahlung, Zustimmung …):
+   löschen oder auf „optional“ stellen, sonst lehnt cal.com die Anfragen von
+   der Website ab. Das Feld **„Zusätzliche Notizen“ einblenden** (nicht
+   ausgeblendet) – dort stehen Personen, Namen, Zahlung, Unverträglichkeiten
+   und Sonstiges.
+
+Ändern sich Preise oder Zeiten, beides anpassen: `lib/workshop.ts` **und**
+die Einstellungen in cal.com. Zur Sicherheit zeigt die Website nur
+Startzeiten aus `STARTZEITEN` (11–17 Uhr) und Termine frühestens in
+`VORLAUF_TAGE` Tagen – auch wenn cal.com mehr anbietet.
+
+#### Ein Workshop pro Tag – auch vor der Bestätigung (optional)
+
+Eine offene Anfrage sperrt in cal.com nur die gleiche Uhrzeit. Die Grenze
+„1 pro Tag“ zählt in cal.com erst bestätigte Buchungen. Bis Alina eine
+Anfrage annimmt, könnte also am selben Tag noch eine zweite Anfrage zu einer
+anderen Uhrzeit kommen (die sie dann ablehnt). Damit ein Tag schon mit der
+Anfrage ganz belegt ist:
+
+1. In cal.com unter **Einstellungen → Entwickler → API-Schlüssel** einen
+   Schlüssel anlegen („Läuft nie ab“).
+2. In Vercel unter **Settings → Environment Variables** die Variable
+   `CAL_API_KEY` mit diesem Schlüssel anlegen und neu deployen.
+
+Der Schlüssel bleibt auf dem Server und wird nur zum Lesen der Buchungen
+benutzt. Ohne Schlüssel funktioniert alles andere genauso.
+
+### Ausweichlösung: ohne cal.com
+
+Wird `CAL_LINK` geleert (`""`), zeigt die Seite dasselbe Formular, aber mit
+festen Regeln statt Live-Terminen: Startzeiten 11–17 Uhr (`STARTZEITEN`),
+frühester Termin, Zeitraum und gesperrte Tage in `VORLAUF_TAGE`,
+`BUCHBAR_MONATE` und `GESPERRTE_TAGE` (`lib/workshop.ts`). Die Anfrage kommt
+dann nur per E-Mail an **loefflersoul@gmail.com** (über Web3Forms) – ohne
+Abgleich mit dem Kalender.
+
+Angaben zu Unverträglichkeiten sind Gesundheitsdaten: nur für die Snacks
+nutzen und danach löschen – in beiden Varianten.
+
+---
+
 ## Projektstruktur
 
 ```
@@ -238,12 +376,19 @@ app/
   layout.tsx          Grundgerüst, Schriften, SEO/OG, strukturierte Daten
   page.tsx            Setzt alle Abschnitte zusammen
   globals.css         Designtokens (Farben), Basis-Styles, Animationen
+  workshops/page.tsx  Workshop-Seite (/workshops)
+  workshops/teilnahmebedingungen/page.tsx  Teilnahmebedingungen (noindex)
+  api/workshop/       Schnittstellen: freie Termine + Buchung über cal.com
   impressum/page.tsx  Impressum (noindex)
   datenschutz/page.tsx Datenschutz (noindex)
   robots.ts           Erzeugt /robots.txt
   sitemap.ts          Erzeugt /sitemap.xml
 components/            Alle Seitenabschnitte (Header, Hero, … , Footer)
+components/workshop/  Abschnitte und Buchung der Workshop-Seite
 lib/shop.ts           Shop- & Instagram-Links, Tracking, „ab"-Preis
+lib/workshop.ts       Workshop: Preise, Personen, Startzeiten, Ablauf, Storno, cal.com-Link
+lib/calcom.ts         Anbindung an cal.com (nur auf dem Server)
+lib/formular.ts       Versand der Formulare (Web3Forms-Schlüssel)
 lib/site.ts           Google-Angaben: Titel, Beschreibung, strukturierte Daten
 public/               Bilder, Logo-Optionen, Favicon
 ```

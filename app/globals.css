@@ -112,7 +112,8 @@ p {
   transition: background-size 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   padding-bottom: 2px;
 }
-.link-underline:hover {
+.link-underline:hover,
+.link-underline[aria-current="page"] {
   background-size: 100% 1px;
 }
 /* Unterstrich auch, wenn der ganze Link (mit Icon) berührt wird */

@@ -5,6 +5,7 @@ import Manifest from "@/components/Manifest";
 import Collection from "@/components/Collection";
 import Worn from "@/components/Worn";
 import Craft from "@/components/Craft";
+import WorkshopTeaser from "@/components/WorkshopTeaser";
 import Materials from "@/components/Materials";
 import Story from "@/components/Story";
 import Innovation from "@/components/Innovation";
@@ -31,6 +32,7 @@ export default function Home() {
           <Worn />
           <Manifest />
           <Craft />
+          <WorkshopTeaser />
           <Materials />
           <Story />
           <Innovation />
