@@ -185,12 +185,40 @@ export default function DatenschutzPage() {
       </section>
 
       <section>
+        <Label>Workshop-Bewertungen</Label>
+        <p>
+          Teilnehmende unserer Workshops können über einen Link, den sie von uns
+          bekommen, eine Bewertung abgeben. Dabei verarbeiten wir die Sterne, den
+          Text, den Namen, die Wahl, ob die Bewertung anonym erscheinen soll, und
+          den Zeitpunkt. Den Namen nutzen wir, um die Bewertung einer Teilnahme
+          zuzuordnen. Nach unserer Prüfung veröffentlichen wir die Bewertung auf
+          dieser Website – mit Vornamen oder, wenn gewünscht, als „Anonym“. Den
+          vollständigen Namen veröffentlichen wir nicht.
+        </p>
+        <p className="mt-3">
+          Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Du
+          kannst sie jederzeit mit Wirkung für die Zukunft widerrufen, zum Beispiel
+          per E-Mail an info@loefflersoul.de; wir löschen deine Bewertung dann.
+          Bewertungen, die wir nicht veröffentlichen, löschen wir nach der Prüfung.
+        </p>
+        <p className="mt-3">
+          Gespeichert werden die Bewertungen bei Upstash, Inc. (Kalifornien, USA)
+          auf Servern in Frankfurt am Main. Upstash verarbeitet die Daten in unserem
+          Auftrag auf Grundlage eines Vertrags zur Auftragsverarbeitung und ist nach
+          eigenen Angaben unter dem EU-U.S. Data Privacy Framework zertifiziert.
+          Über neue Bewertungen benachrichtigt uns Web3Forms per E-Mail (siehe
+          „Kontaktformular & Web3Forms“).
+        </p>
+      </section>
+
+      <section>
         <Label>Empfänger & Drittlandübermittlung</Label>
         <p>
           Eingesetzte Dienstleister sind Vercel (Hosting), Web3Forms
           (Formularversand) und Google (E-Mail-Postfach über Gmail
           {CAL_LINK ? " sowie Google Kalender" : ""})
-          {CAL_LINK ? ", für Workshop-Buchungen außerdem cal.com (Terminbuchung)" : ""}.
+          {CAL_LINK ? ", für Workshop-Buchungen außerdem cal.com (Terminbuchung)" : ""}
+          {" "}und für Workshop-Bewertungen Upstash (Datenbank).
           Diese verarbeiten Daten ganz oder teilweise in den USA. Soweit eine
           Übermittlung in die USA stattfindet, stützt sie sich auf das EU-U.S.
           Data Privacy Framework, auf Standardvertragsklauseln bzw. – beim
@@ -209,6 +237,8 @@ export default function DatenschutzPage() {
           Daten zu Workshop-Buchungen speichern wir, bis der Workshop
           stattgefunden hat und abgerechnet ist; Rechnungen bewahren wir so lange
           auf, wie es die gesetzlichen Aufbewahrungsfristen verlangen.
+          Veröffentlichte Bewertungen bleiben gespeichert, bis du deine
+          Einwilligung widerrufst oder wir sie von der Website nehmen.
         </p>
       </section>
 

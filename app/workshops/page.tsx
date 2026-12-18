@@ -10,6 +10,7 @@ import {
   WorkshopPreise,
 } from "@/components/workshop/WorkshopSeite";
 import WorkshopBuchung from "@/components/workshop/WorkshopBuchung";
+import WorkshopBewertungen from "@/components/workshop/WorkshopBewertungen";
 import WorkshopStickyCta from "@/components/workshop/WorkshopStickyCta";
 import { OPEN_GRAPH } from "@/lib/site";
 import { AB_PREIS_WORKSHOP } from "@/lib/workshop";
@@ -39,6 +40,7 @@ export default function WorkshopsPage() {
           <WorkshopEinstieg />
           <WorkshopErgebnis />
           <WorkshopAblauf />
+          <WorkshopBewertungen />
           <WorkshopPreise />
           <WorkshopBuchung />
           <WorkshopFragen />

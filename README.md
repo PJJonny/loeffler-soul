@@ -153,7 +153,8 @@ Falls du lieber Formspree nutzt:
 
 3. **Umgebungsvariable setzen:** unter *Settings → Environment Variables*
    `NEXT_PUBLIC_WEB3FORMS_KEY` mit deinem Access Key hinzufügen. Optional
-   `CAL_API_KEY` für „ein Workshop pro Tag“ (siehe Abschnitt 7).
+   `CAL_API_KEY` für „ein Workshop pro Tag“ (siehe Abschnitt 7). Für die
+   Workshop-Bewertungen: Datenbank und `BEWERTUNGEN_PASSWORT` (Abschnitt 8).
 
 4. **Deploy** klicken. Nach wenigen Minuten ist die Seite unter einer
    `*.vercel.app`-Adresse live.
@@ -369,6 +370,76 @@ nutzen und danach löschen – in beiden Varianten.
 
 ---
 
+## 8. Workshop-Bewertungen
+
+Teilnehmende bewerten den Workshop über **www.loefflersoul.de/bewerten** –
+Link und QR-Code gibt Alina ihnen im oder nach dem Workshop (die Seite ist
+nirgends verlinkt und nicht in Google). Drei kurze Schritte: Sterne (1–5),
+Text, Name (Pflicht) mit der Wahl „anonym veröffentlichen“ und Einwilligung.
+
+- **Freigabe:** Jede neue Bewertung wartet, bis Alina sie freigibt. Bei jeder
+  neuen Bewertung kommt eine E-Mail an loefflersoul@gmail.com (über
+  Web3Forms) mit dem Link zur Freigabe-Seite
+  **www.loefflersoul.de/bewertungen/freigabe** (Passwort, siehe unten). Dort:
+  Freigeben, Zurückziehen, Löschen.
+- **Anzeige:** Freigegebene Bewertungen erscheinen nach spätestens einer
+  Minute auf der Workshop-Seite (`#bewertungen`, vor den Preisen) als Karten
+  im Stil der Shop-Bewertungen (judge.me): Text, Sterne, Vorname bzw.
+  „Anonym“, „Portemonnaie-Workshop“. Dazu oben unter der Überschrift
+  „★★★★★ 4,8 · 5 Bewertungen“. **Ohne freigegebene Bewertung ist beides
+  unsichtbar** – kein „Noch keine Bewertungen“.
+- Der vollständige Name ist nur auf der Freigabe-Seite zu sehen, nie auf der
+  Website.
+
+### Einrichtung (einmalig)
+
+1. **Datenbank anlegen:** In Vercel im Projekt auf **Storage → Create
+   Database → Upstash for Redis** (kostenloser Tarif). Als Region
+   **Frankfurt (eu-central-1)** wählen – so steht es in der
+   Datenschutzerklärung. Mit dem Projekt verbinden; Vercel trägt die
+   Zugangsdaten (`KV_REST_API_URL`, `KV_REST_API_TOKEN`) selbst ein.
+2. **Passwort festlegen:** unter **Settings → Environment Variables**
+   `BEWERTUNGEN_PASSWORT` mit einem eigenen, langen Passwort anlegen.
+3. **Neu deployen** (Deployments → … → Redeploy).
+4. **Test:** einmal selbst über www.loefflersoul.de/bewerten bewerten, auf der
+   Freigabe-Seite anmelden, freigeben – nach einer Minute steht die Karte auf
+   der Workshop-Seite. Danach den Test wieder löschen.
+
+Der kostenlose Upstash-Tarif reicht bei Weitem (250 MB, 500.000 Befehle im
+Monat). Ohne Datenbank bleibt der Bereich auf der Workshop-Seite einfach
+unsichtbar, und das Formular meldet beim Absenden einen Fehler mit
+E-Mail-Ausweg.
+
+### Link & QR-Code
+
+- Link: **www.loefflersoul.de/bewerten**
+- QR-Code im Ordner `druck/`: `qr-bewerten.png` (zum Drucken, 1312 × 1312
+  Pixel) und `qr-bewerten.svg` (beliebig groß) – zeigt auf
+  https://www.loefflersoul.de/bewerten. Nicht kleiner als etwa 2 × 2 cm drucken.
+
+### Rechtliches
+
+- Unter den Bewertungen steht, wie Alina die Echtheit prüft (Pflicht nach
+  § 5b Abs. 3 UWG, Text in `lib/bewertungen.ts` → `ECHTHEIT_TEXT`). Daran
+  halten: **alle echten Bewertungen veröffentlichen, positive wie negative.**
+  Löschen nur bei Spam, Beleidigungen, wenn jemand nicht im Workshop war oder
+  seine Einwilligung widerruft.
+- Datenschutzerklärung: Abschnitt „Workshop-Bewertungen“ (Einwilligung,
+  Upstash als Auftragsverarbeiter, Web3Forms für die E-Mail).
+- Den Vertrag zur Auftragsverarbeitung stellt Upstash bereit
+  (https://upstash.com/trust/dpa.pdf).
+
+| Was | Datei |
+| --- | --- |
+| Texte, Sterne-Beschriftung, Echtheits-Hinweis | `lib/bewertungen.ts` |
+| Speicherung (Upstash), Passwort-Prüfung | `lib/bewertungen-speicher.ts` |
+| Schnittstellen | `app/api/bewertungen` (lesen/senden), `app/api/bewertungen/admin` (Freigabe) |
+| Formular `/bewerten` | `app/bewerten/page.tsx`, `components/bewertung/BewertungsFormular.tsx` |
+| Freigabe-Seite | `app/bewertungen/freigabe/page.tsx`, `components/bewertung/Freigabe.tsx` |
+| Anzeige auf der Workshop-Seite | `components/workshop/WorkshopBewertungen.tsx` |
+
+---
+
 ## Projektstruktur
 
 ```
@@ -379,15 +450,21 @@ app/
   workshops/page.tsx  Workshop-Seite (/workshops)
   workshops/teilnahmebedingungen/page.tsx  Teilnahmebedingungen (noindex)
   api/workshop/       Schnittstellen: freie Termine + Buchung über cal.com
+  api/bewertungen/    Schnittstellen: Bewertungen lesen, senden, freigeben
+  bewerten/page.tsx   Bewertungsformular (Ziel von Link & QR-Code, noindex)
+  bewertungen/freigabe/page.tsx  Freigabe der Bewertungen (Passwort, noindex)
   impressum/page.tsx  Impressum (noindex)
   datenschutz/page.tsx Datenschutz (noindex)
   robots.ts           Erzeugt /robots.txt
   sitemap.ts          Erzeugt /sitemap.xml
 components/            Alle Seitenabschnitte (Header, Hero, … , Footer)
-components/workshop/  Abschnitte und Buchung der Workshop-Seite
+components/workshop/  Abschnitte, Buchung und Bewertungen der Workshop-Seite
+components/bewertung/ Bewertungsformular, Freigabe, Sterne
 lib/shop.ts           Shop- & Instagram-Links, Tracking, „ab"-Preis
 lib/workshop.ts       Workshop: Preise, Personen, Startzeiten, Ablauf, Storno, cal.com-Link
 lib/calcom.ts         Anbindung an cal.com (nur auf dem Server)
+lib/bewertungen.ts    Workshop-Bewertungen: Texte und Regeln
+lib/bewertungen-speicher.ts  Speicherung der Bewertungen (nur auf dem Server)
 lib/formular.ts       Versand der Formulare (Web3Forms-Schlüssel)
 lib/site.ts           Google-Angaben: Titel, Beschreibung, strukturierte Daten
 public/               Bilder, Logo-Optionen, Favicon

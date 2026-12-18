@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Reveal from "../Reveal";
 import { ZoomImage, type LightboxItem } from "../Lightbox";
+import { BewertungenKurz } from "./WorkshopBewertungen";
 import {
   ABLAUF,
   AB_PREIS_WORKSHOP,
@@ -63,6 +64,9 @@ export function WorkshopEinstieg() {
             <h1 className="font-display text-[2.2rem] font-normal leading-[1.1] text-ink sm:text-[2.8rem] lg:text-[3.3rem]">
               Dein eigenes Portemonnaie, <span className="text-cognac-deep">von Hand</span> genäht.
             </h1>
+          </Reveal>
+          <Reveal delay={150}>
+            <BewertungenKurz />
           </Reveal>
           <Reveal delay={200}>
             <p className="mt-7 max-w-prose text-base leading-relaxed text-stone sm:text-lg">
