@@ -1,0 +1,9 @@
+# Abhängigkeiten und Build-Ergebnisse (entstehen bei npm install / npm run build)
+node_modules/
+.next/
+package-lock.json
+tsconfig.tsbuildinfo
+next-env.d.ts
+
+# Lokale Umgebungsvariablen
+.env*.local
