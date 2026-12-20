@@ -6,7 +6,6 @@ import Sterne from "../bewertung/Sterne";
 import { useBewertungen } from "../bewertung/useBewertungen";
 import {
   ECHTHEIT_TEXT,
-  WORKSHOP_NAME,
   anzahlText,
   durchschnitt,
   kommazahl,
@@ -18,8 +17,9 @@ import {
   --------------------
   Im Stil der Shop-Bewertungen (judge.me, „Eure Erfahrungen mit Loeffler
   Soul“): Überschrift mittig, darunter Karten mit Text, Sternen, Name und
-  Workshop. Lange Texte werden gekürzt („Weiterlesen“ öffnet den ganzen
-  Text). Passen nicht alle Karten nebeneinander, lassen sie sich wischen
+  Workshop, dazu freigegebene Fotos als kleine Vorschaubilder. Lange Texte
+  werden gekürzt; „Weiterlesen“ bzw. ein Tipp aufs Foto öffnet die ganze
+  Bewertung mit großen Fotos. Passen nicht alle Karten nebeneinander, lassen sie sich wischen
   bzw. mit den Pfeilen blättern.
   Solange es keine veröffentlichte Bewertung gibt, bleibt der Abschnitt
   unsichtbar.
@@ -84,7 +84,21 @@ export default function WorkshopBewertungen() {
             <p id="bewertung-voll-name" className="mt-6 text-[1.05rem] font-semibold">
               {offen.name}
             </p>
-            <p className="mt-1 text-[0.95rem] text-stone">{WORKSHOP_NAME}</p>
+            <p className="mt-1 text-[0.95rem] text-stone">{offen.workshop}</p>
+            {offen.fotos.length ? (
+              <div className="mt-7 space-y-3">
+                {offen.fotos.map((src, i) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    key={src}
+                    src={src}
+                    alt={`Foto ${i + 1} von ${offen.name} aus dem ${offen.workshop}`}
+                    loading="lazy"
+                    className="w-full rounded-[6px] bg-sand object-cover"
+                  />
+                ))}
+              </div>
+            ) : null}
             <form method="dialog" className="mt-8">
               <button
                 type="submit"
@@ -187,6 +201,23 @@ function Karte({ bewertung, onMehr }: { bewertung: Bewertung; onMehr: () => void
       <p ref={textRef} className="line-clamp-[8] text-[1rem] leading-[1.6] text-ink/85">
         {bewertung.text}
       </p>
+      {bewertung.fotos.length ? (
+        <ul className="mt-5 flex justify-center gap-2" aria-label="Fotos zur Bewertung">
+          {bewertung.fotos.map((src, i) => (
+            <li key={src}>
+              <button
+                type="button"
+                onClick={onMehr}
+                aria-label={`Foto ${i + 1} groß ansehen`}
+                className="block h-16 w-16 overflow-hidden rounded-[6px] bg-paper transition-opacity hover:opacity-85 sm:h-[4.5rem] sm:w-[4.5rem]"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {gekuerzt ? (
         <button
           type="button"
@@ -200,7 +231,7 @@ function Karte({ bewertung, onMehr }: { bewertung: Bewertung; onMehr: () => void
         <Sterne wert={bewertung.sterne} className="h-7 w-7" label={`${bewertung.sterne} von 5 Sternen`} />
       </div>
       <p className="mt-4 text-[1.05rem] font-semibold text-ink">{bewertung.name}</p>
-      <p className="mt-1 text-[0.95rem] text-stone">{WORKSHOP_NAME}</p>
+      <p className="mt-1 text-[0.95rem] text-stone">{bewertung.workshop}</p>
     </article>
   );
 }
@@ -208,13 +239,13 @@ function Karte({ bewertung, onMehr }: { bewertung: Bewertung; onMehr: () => void
 /* ---------------------------- Kurzhinweis im Einstieg ---------------------------- */
 
 /** „★★★★★ 4,8 · 5 Bewertungen“ – springt zu den Bewertungen; unsichtbar ohne Bewertungen */
-export function BewertungenKurz() {
+export function BewertungenKurz({ href = "#bewertungen" }: { href?: string }) {
   const liste = useBewertungen();
   if (!liste || liste.length === 0) return null;
   const schnitt = durchschnitt(liste);
   return (
     <a
-      href="#bewertungen"
+      href={href}
       className="group mt-6 inline-flex items-center gap-2.5 text-[0.85rem] text-stone transition-colors hover:text-ink"
     >
       <Sterne wert={schnitt} className="h-4 w-4" />

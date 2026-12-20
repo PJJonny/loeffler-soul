@@ -8,29 +8,30 @@ import {
   BEDINGUNGEN_LINK,
   BUCHBAR_MONATE,
   BUCHEN_API,
-  CAL_LINK,
-  ECKDATEN,
   GESPERRTE_TAGE,
   KONTAKT_WORKSHOP_LINK,
   MAX_PERSONEN,
-  PREISE,
   SICHERHEIT_TEXT,
-  STARTZEITEN,
+  SNACK,
   STORNO,
   TERMINE_API,
   VORLAUF_TAGE,
   ZAHLUNG_TEXT,
   ZAHLUNGSARTEN,
   euro,
+  istRuhetag,
   preisFuer,
+  startzeitenText,
+  type WorkshopArt,
 } from "@/lib/workshop";
 
 /*
   BUCHUNG
   -------
-  Eigenes Formular: Tag, Startzeit, allein oder zu zweit, Namen, E-Mail,
-  Zahlung, Unverträglichkeiten und Sonstiges.
-  Mit cal.com (lib/workshop.ts → CAL_LINK): Die freien Tage und Startzeiten
+  Eigenes Formular für eine Workshop-Art (lib/workshop.ts): Tag, Startzeit,
+  allein oder zu zweit, Namen, E-Mail, Snack-Brett (optional, mit
+  Unverträglichkeiten), Zahlung und Sonstiges.
+  Mit cal.com (calLink des Workshops): Die freien Tage und Startzeiten
   kommen live aus cal.com (Schnittstelle app/api/workshop/termine), und die
   Anfrage wird direkt in cal.com eingetragen (app/api/workshop/buchen) – ein
   vergebener Termin lässt sich nicht noch einmal buchen. In cal.com ist
@@ -59,7 +60,8 @@ const SO_LAEUFTS = [
   },
 ];
 
-export default function WorkshopBuchung() {
+export default function WorkshopBuchung({ workshop }: { workshop: WorkshopArt }) {
+  const live = !!workshop.calLink;
   return (
     <section id="buchen" className="scroll-mt-36 border-t border-line bg-paper">
       <div className="mx-auto max-w-container px-5 py-24 sm:px-8 lg:py-28">
@@ -75,9 +77,9 @@ export default function WorkshopBuchung() {
           </Reveal>
           <Reveal delay={100}>
             <p className="max-w-prose text-base leading-relaxed text-stone sm:text-lg">
-              {CAL_LINK
-                ? "Im Kalender siehst du alle freien Termine – Start zwischen 11 und 17 Uhr zur vollen Stunde, allein oder zu zweit."
-                : "Termine an allen Wochentagen, Start zwischen 11 und 17 Uhr zur vollen Stunde – allein oder zu zweit."}
+              {live
+                ? `Im Kalender siehst du alle freien Termine – ${startzeitenText(workshop)}, allein oder zu zweit.`
+                : `Termine ${startzeitenText(workshop)} – allein oder zu zweit.`}
             </p>
           </Reveal>
         </div>
@@ -95,7 +97,7 @@ export default function WorkshopBuchung() {
           </ol>
         </Reveal>
 
-        <AnfrageFormular />
+        <AnfrageFormular workshop={workshop} />
 
         {/* Zahlung, Storno, Sicherheit */}
         <div className="mt-14 grid gap-10 border-t border-line pt-10 md:grid-cols-2 lg:grid-cols-3 lg:gap-14">
@@ -140,9 +142,6 @@ export default function WorkshopBuchung() {
 
 const WOCHENTAGE = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 
-/** Mit cal.com: freie Termine live, Anfrage direkt in cal.com */
-const LIVE = !!CAL_LINK;
-
 type Slot = { zeit: string; start: string };
 type Monatsdaten = { status: "laedt" | "fertig" | "fehler"; tage: Record<string, Slot[]> };
 
@@ -182,7 +181,9 @@ function personenText(n: number) {
 
 type Status = "idle" | "loading" | "success" | "error";
 
-function AnfrageFormular() {
+function AnfrageFormular({ workshop }: { workshop: WorkshopArt }) {
+  /** Mit cal.com: freie Termine live, Anfrage direkt in cal.com */
+  const LIVE = !!workshop.calLink;
   // „Heute“ erst im Browser bestimmen – sonst stünde das Datum vom Bau der Seite drin
   const [heute, setHeute] = useState<Date | null>(null);
   const [monat, setMonat] = useState<Date | null>(null);
@@ -192,6 +193,7 @@ function AnfrageFormular() {
   const [namen, setNamen] = useState<string[]>([""]);
   const [email, setEmail] = useState("");
   const [zahlung, setZahlung] = useState("");
+  const [snack, setSnack] = useState(false);
   const [ernaehrung, setErnaehrung] = useState("");
   const [sonstiges, setSonstiges] = useState("");
   const [zustimmung, setZustimmung] = useState(false);
@@ -238,7 +240,7 @@ function AnfrageFormular() {
   // Freie Termine eines Monats live laden ("JJJJ-MM")
   const ladeMonat = (m: string) => {
     setMonate((alt) => ({ ...alt, [m]: { status: "laedt", tage: alt[m]?.tage ?? {} } }));
-    fetch(`${TERMINE_API}?monat=${m}`, { cache: "no-store" })
+    fetch(`${TERMINE_API}?workshop=${workshop.slug}&monat=${m}`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((j: { tage?: Record<string, Slot[]> }) =>
         setMonate((alt) => ({ ...alt, [m]: { status: "fertig", tage: j?.tage ?? {} } }))
@@ -269,7 +271,7 @@ function AnfrageFormular() {
   const buchbar = (d: Date) =>
     LIVE
       ? aktuell?.status === "fertig" && slotsAm(iso(d)).length > 0
-      : !!grenzen && d >= grenzen.frueh && d <= grenzen.spaet && !GESPERRTE_TAGE.includes(iso(d));
+      : !!grenzen && d >= grenzen.frueh && d <= grenzen.spaet && !GESPERRTE_TAGE.includes(iso(d)) && !istRuhetag(iso(d));
 
   const waehleTag = (tag: string) => {
     setDatum(tag);
@@ -306,10 +308,10 @@ function AnfrageFormular() {
     setNamen((alt) => Array.from({ length: n }, (_, i) => alt[i] ?? ""));
   };
 
-  const preis = personen ? preisFuer(personen) : null;
+  const preis = personen ? preisFuer(personen, workshop, snack) : null;
 
   // Startzeiten: mit cal.com nur die freien des gewählten Tages
-  const zeiten = LIVE ? slotsAm(datum).map((s) => s.zeit) : STARTZEITEN;
+  const zeiten = LIVE ? slotsAm(datum).map((s) => s.zeit) : workshop.startzeiten;
 
   const pruefe = () => {
     const f: string[] = [];
@@ -331,16 +333,18 @@ function AnfrageFormular() {
   }, [versucht, datum, zeit, personen, namen, email, zahlung, zustimmung]);
 
   const details = () => {
-    const p = preisFuer(personen);
+    const p = preisFuer(personen, workshop, snack);
     return {
-      Workshop: "Dein eigenes Portemonnaie von Hand nähen",
+      Workshop: workshop.name,
       Datum: datum ? datumLang(datum) : "–",
       Startzeit: zeit ? `${zeit} Uhr` : "–",
       Personen: personen ? personenText(personen) : "–",
       Namen: namen.map((n) => n.trim()).filter(Boolean).join(", ") || "–",
-      Preis: personen === 2 ? `${euro(p.gesamt)} gesamt (${euro(p.proPerson)} pro Person)` : euro(p.gesamt),
+      "Preis Workshop": personen === 2 ? `${euro(p.workshop)} (${euro(p.proPerson)} pro Person)` : euro(p.workshop),
+      [SNACK.titel]: snack ? `ja – ${euro(p.snack)}` : "nein",
+      Gesamt: euro(p.gesamt),
       Zahlungsart: zahlung || "–",
-      "Unverträglichkeiten / vegan": ernaehrung.trim() || "–",
+      "Unverträglichkeiten / vegan": snack ? ernaehrung.trim() || "–" : "–",
       Sonstiges: sonstiges.trim() || "–",
     };
   };
@@ -354,7 +358,7 @@ function AnfrageFormular() {
         .map(([k, v]) => `${k}: ${v}`)
         .join("\n") +
       `\nE-Mail: ${email.trim()}\n\nViele Grüße\n`;
-    return `mailto:${ANFRAGE_EMAIL}?subject=${encodeURIComponent("Workshop-Anfrage")}&body=${encodeURIComponent(text)}`;
+    return `mailto:${ANFRAGE_EMAIL}?subject=${encodeURIComponent(`Anfrage ${workshop.name}`)}&body=${encodeURIComponent(text)}`;
   };
 
   // Mit cal.com: Anfrage direkt in cal.com eintragen (über die eigene Schnittstelle)
@@ -370,12 +374,14 @@ function AnfrageFormular() {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
+          workshop: workshop.slug,
           start: slot.start,
           personen,
           namen: namen.map((n) => n.trim()),
           email: email.trim(),
           zahlung,
-          ernaehrung: ernaehrung.trim(),
+          snack,
+          ernaehrung: snack ? ernaehrung.trim() : "",
           sonstiges: sonstiges.trim(),
           zustimmung,
           botcheck,
@@ -428,7 +434,7 @@ function AnfrageFormular() {
       return;
     }
     const ergebnis = await sendeFormular({
-      subject: `Workshop-Anfrage: ${datumLang(datum)}, ${zeit} Uhr – ${personenText(personen)}`,
+      subject: `${workshop.name}: ${datumLang(datum)}, ${zeit} Uhr – ${personenText(personen)}`,
       from_name: "loefflersoul.de – Workshop",
       replyto: email.trim(),
       name: namen[0].trim(),
@@ -454,6 +460,7 @@ function AnfrageFormular() {
     setNamen([""]);
     setEmail("");
     setZahlung("");
+    setSnack(false);
     setErnaehrung("");
     setSonstiges("");
     setZustimmung(false);
@@ -471,14 +478,15 @@ function AnfrageFormular() {
   const link = "text-ink underline decoration-ink/30 underline-offset-2 hover:decoration-ink";
 
   if (status === "success") {
-    const p = preisFuer(personen);
+    const p = preisFuer(personen, workshop, snack);
     return (
       <div className="border border-line bg-cream p-7 sm:p-12" role="status">
         <p className="font-display text-3xl text-ink">Danke, {namen[0].trim().split(" ")[0]}!</p>
         <p className="mt-4 max-w-prose text-base leading-relaxed text-stone">
           Deine Anfrage ist bei mir angekommen:{" "}
           <span className="text-ink">
-            {datumLang(datum)}, {zeit} Uhr · {personen === 1 ? "allein" : "zu zweit"} · {euro(p.gesamt)}
+            {workshop.name} · {datumLang(datum)}, {zeit} Uhr · {personen === 1 ? "allein" : "zu zweit"}
+            {snack ? ` · mit ${SNACK.titel}` : ""} · {euro(p.gesamt)}
           </span>
           .{LIVE ? " Eine Eingangsbestätigung ist per E-Mail unterwegs zu dir." : ""}
         </p>
@@ -646,7 +654,7 @@ function AnfrageFormular() {
             </div>
           ) : null}
           <p className="mt-3 text-[0.8rem] leading-relaxed text-stone">
-            {datum ? `Dauer ${ECKDATEN.dauer}, kleine Pause nach Wunsch.` : "Wähl zuerst einen Tag im Kalender."}
+            {datum ? `Dauer ${workshop.dauer}, kleine Pause nach Wunsch.` : "Wähl zuerst einen Tag im Kalender."}
           </p>
         </div>
       </div>
@@ -664,7 +672,7 @@ function AnfrageFormular() {
             Personen
           </p>
           <div className="mt-3 grid grid-cols-2 gap-2" role="group" aria-labelledby="personen-label">
-            {PREISE.slice(0, MAX_PERSONEN).map((p) => (
+            {workshop.preise.slice(0, MAX_PERSONEN).map((p) => (
               <button
                 key={p.personen}
                 type="button"
@@ -749,20 +757,48 @@ function AnfrageFormular() {
           </div>
         </fieldset>
 
-        {/* Ernährung */}
-        <label className="mt-6 block">
-          <span className={label}>Unverträglichkeiten oder vegan? (optional)</span>
-          <input
-            type="text"
-            value={ernaehrung}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setErnaehrung(e.target.value)}
-            placeholder={personen === 2 ? "z. B. vegan, laktosefrei – gern für beide" : "z. B. vegan, laktosefrei, Nussallergie"}
-            className={feld}
-          />
-          <span className="mt-1.5 block text-[0.75rem] leading-relaxed text-stone">
-            Freiwillige Angabe – ich nutze sie nur für die Snacks am Workshoptag.
-          </span>
-        </label>
+        {/* Snack-Brett (optional, kostet extra) */}
+        <div className="mt-6">
+          <p className={label}>Verpflegung</p>
+          <p className="mt-2 text-[0.8rem] leading-relaxed text-stone">Getränke sind inklusive.</p>
+          <label
+            className={`mt-3 flex cursor-pointer items-start gap-3 border px-4 py-3.5 transition-colors duration-200 ${
+              snack ? "border-ink bg-paper" : "border-line bg-paper hover:border-ink/50"
+            }`}
+          >
+            <input
+              type="checkbox"
+              checked={snack}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSnack(e.target.checked)}
+              className="mt-1 h-4 w-4 shrink-0 accent-[#211c17]"
+            />
+            <span className="min-w-0 flex-1">
+              <span className="flex flex-wrap items-baseline justify-between gap-x-4">
+                <span className="text-[0.95rem] text-ink">{SNACK.titel} dazu</span>
+                <span className="text-[0.9rem] text-ink">
+                  + {euro(SNACK.proPerson * (personen || 1))}
+                  {personen === 2 ? " für euch beide" : personen === 1 ? "" : " pro Person"}
+                </span>
+              </span>
+              <span className="mt-0.5 block text-[0.78rem] leading-snug text-stone">{SNACK.text}.</span>
+            </span>
+          </label>
+          {snack ? (
+            <label className="mt-4 block">
+              <span className={label}>Unverträglichkeiten oder vegan? (optional)</span>
+              <input
+                type="text"
+                value={ernaehrung}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setErnaehrung(e.target.value)}
+                placeholder={personen === 2 ? "z. B. vegan, laktosefrei – gern für beide" : "z. B. vegan, laktosefrei, Nussallergie"}
+                className={feld}
+              />
+              <span className="mt-1.5 block text-[0.75rem] leading-relaxed text-stone">
+                Freiwillige Angabe – ich nutze sie nur für dein Snack-Brett.
+              </span>
+            </label>
+          ) : null}
+        </div>
 
         {/* Sonstiges */}
         <label className="mt-5 block">
@@ -781,15 +817,27 @@ function AnfrageFormular() {
           <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-[0.92rem]">
             <dt className="text-stone">Termin</dt>
             <dd className="text-right text-ink">{datum ? `${datumKurz(datum)}${zeit ? `, ${zeit} Uhr` : ""}` : "–"}</dd>
-            <dt className="text-stone">Personen</dt>
+            <dt className="text-stone">{workshop.name}</dt>
             <dd className="text-right text-ink">
-              {personen === 1 ? "allein" : personen === 2 ? `zu zweit · 2 × ${euro(preis!.proPerson)}` : "–"}
+              {personen === 1
+                ? `allein · ${euro(preis!.workshop)}`
+                : personen === 2
+                  ? `zu zweit · 2 × ${euro(preis!.proPerson)}`
+                  : "–"}
             </dd>
+            {snack ? (
+              <>
+                <dt className="text-stone">{SNACK.titel}</dt>
+                <dd className="text-right text-ink">
+                  {personen === 2 ? `2 × ${euro(SNACK.proPerson)}` : euro(SNACK.proPerson)}
+                </dd>
+              </>
+            ) : null}
             <dt className="font-display text-lg text-ink">Gesamt</dt>
             <dd className="text-right font-display text-lg text-ink">{preis ? euro(preis.gesamt) : "–"}</dd>
           </dl>
           <p className="mt-2 text-[0.72rem] leading-relaxed text-stone">
-            Endpreis inkl. Material, Getränken und Snacks. Gemäß §&nbsp;19 UStG wird keine Umsatzsteuer berechnet.
+            Endpreis inkl. Material und Getränken. Gemäß §&nbsp;19 UStG wird keine Umsatzsteuer berechnet.
           </p>
         </div>
 

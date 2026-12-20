@@ -14,6 +14,11 @@ const NAV = [
   { label: "Kontakt", href: "/#kontakt" },
 ];
 
+/** Unterseiten (z. B. /workshops/portemonnaie) zählen zum Menüpunkt (/workshops) */
+function istAktuell(current: string | undefined, href: string) {
+  return !!current && (current === href || current.startsWith(`${href}/`));
+}
+
 /** current: hebt den Menüpunkt der aktuellen Unterseite hervor (z. B. "/workshops") */
 export default function Header({ current }: { current?: string }) {
   const [scrolled, setScrolled] = useState(false);
@@ -61,9 +66,9 @@ export default function Header({ current }: { current?: string }) {
             <li key={item.href}>
               <a
                 href={item.href}
-                aria-current={current === item.href ? "page" : undefined}
+                aria-current={istAktuell(current, item.href) ? "page" : undefined}
                 className={`link-underline whitespace-nowrap text-[0.74rem] uppercase tracking-wide transition-colors hover:text-ink xl:text-[0.8rem] ${
-                  current === item.href ? "text-ink" : "text-ink/80"
+                  istAktuell(current, item.href) ? "text-ink" : "text-ink/80"
                 }`}
               >
                 {item.label}
@@ -144,9 +149,9 @@ export default function Header({ current }: { current?: string }) {
               <a
                 href={item.href}
                 onClick={() => setOpen(false)}
-                aria-current={current === item.href ? "page" : undefined}
+                aria-current={istAktuell(current, item.href) ? "page" : undefined}
                 className={`block py-4 font-display text-2xl ${
-                  current === item.href ? "text-cognac-deep" : "text-ink"
+                  istAktuell(current, item.href) ? "text-cognac-deep" : "text-ink"
                 }`}
               >
                 {item.label}

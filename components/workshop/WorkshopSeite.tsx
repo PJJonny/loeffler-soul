@@ -4,22 +4,26 @@ import { ZoomImage, type LightboxItem } from "../Lightbox";
 import { BewertungenKurz } from "./WorkshopBewertungen";
 import {
   ABLAUF,
-  AB_PREIS_WORKSHOP,
+  ALLGEMEIN,
   ANFRAGE_EMAIL,
   BEDINGUNGEN_LINK,
   BESTAETIGUNG_TEXT,
-  ECKDATEN,
   KONTAKT_WORKSHOP_LINK,
   MODELL_TEXT,
-  PREISE,
+  PORTEMONNAIE,
   SICHERHEIT_TEXT,
+  SNACK,
   STORNO,
   ZAHLUNG_TEXT,
+  abPreis,
   euro,
+  startzeitenText,
 } from "@/lib/workshop";
 
+const W = PORTEMONNAIE;
+
 /*
-  WORKSHOP-SEITE (/workshops) – Abschnitte
+  PORTEMONNAIE-WORKSHOP (/workshops/portemonnaie) – Abschnitte
   ----------------------------------------
   Texte in der Ich-Form (Alina gibt den Workshop allein). Zahlen und
   wiederkehrende Texte kommen aus lib/workshop.ts. Fotos in /public:
@@ -44,7 +48,7 @@ const HERO_BILD: LightboxItem = {
 
 export function WorkshopEinstieg() {
   const fakten = [
-    ECKDATEN.stunden,
+    "ca. 5 Stunden",
     "Allein oder zu zweit",
     "Modell nach Wahl",
     "Material inklusive",
@@ -55,9 +59,15 @@ export function WorkshopEinstieg() {
       <div className="mx-auto grid max-w-container items-center gap-12 px-5 pb-16 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:pb-24">
         <div className="order-2 lg:order-1">
           <Reveal>
+            <a
+              href="/workshops"
+              className="mb-6 inline-flex items-center gap-2 text-[0.74rem] uppercase tracking-wide text-ink/70 transition-colors hover:text-ink"
+            >
+              <span aria-hidden="true">←</span> Alle Workshops
+            </a>
             <p className="mb-7 flex items-center gap-3 text-[0.7rem] uppercase tracking-eyebrow text-stone">
               <span className="h-px w-8 bg-cognac" />
-              Workshop mit Alina in Konstanz
+              {W.name} in Konstanz
             </p>
           </Reveal>
           <Reveal delay={100}>
@@ -66,11 +76,11 @@ export function WorkshopEinstieg() {
             </h1>
           </Reveal>
           <Reveal delay={150}>
-            <BewertungenKurz />
+            <BewertungenKurz href="/workshops#bewertungen" />
           </Reveal>
           <Reveal delay={200}>
             <p className="mt-7 max-w-prose text-base leading-relaxed text-stone sm:text-lg">
-              In rund {ECKDATEN.stunden} wird aus einem Stück Leder dein eigenes Portemonnaie. Ich bin Alina, Gründerin
+              In rund fünf Stunden – je nach Modell – wird aus einem Stück Leder dein eigenes Portemonnaie. Ich bin Alina, Gründerin
               von LOEFFLER SOUL, und zeige dir in meinem Atelier am Münsterplatz jeden Schritt – allein oder
               zu zweit, ganz ohne Vorkenntnisse.
             </p>
@@ -100,7 +110,7 @@ export function WorkshopEinstieg() {
                   Ablauf
                 </a>
                 <a href="#preise" className="link-underline text-[0.74rem] uppercase tracking-wide text-ink/70 hover:text-ink">
-                  Preise ab {euro(AB_PREIS_WORKSHOP)}
+                  Preise ab {euro(abPreis(W))}
                 </a>
               </div>
             </div>
@@ -232,8 +242,8 @@ export function WorkshopAblauf() {
           </Reveal>
           <Reveal delay={100}>
             <p className="mt-6 max-w-prose text-base leading-relaxed text-stone sm:text-lg">
-              Ich begleite dich bei jedem Handgriff. Zwischendurch gibt es Getränke und Snacks – und eine
-              Pause, wann immer du möchtest.
+              Ich begleite dich bei jedem Handgriff. Zwischendurch gibt es Getränke – und eine Pause, wann
+              immer du möchtest. Auf Wunsch stelle ich dir ein Snack-Brett dazu.
             </p>
           </Reveal>
         </div>
@@ -256,23 +266,24 @@ export function WorkshopAblauf() {
 /* ---------------------------- Preise & Leistungen ---------------------------- */
 
 const GUT_ZU_WISSEN: [string, string][] = [
-  ["Dauer", `${ECKDATEN.dauer}, ${ECKDATEN.pause}`],
+  ["Dauer", `${W.dauer}, ${ALLGEMEIN.pause}`],
   ["Personen", "Allein oder zu zweit – der Termin gehört nur dir bzw. euch. Gruppen auf Anfrage."],
   ["Modell", "Verschiedene Schnittmuster zur Wahl – nur für Karten oder mit Münzfach"],
   ["Vorkenntnisse", "Keine nötig, ich zeige dir jeden Schritt"],
   ["Material", "Leder, Garn und Werkzeug sind inklusive"],
+  ["Getränke", "Alkoholfreie Getränke sind inklusive"],
   [
-    "Verpflegung",
-    "Alkoholfreie Getränke und vegetarische Snacks, z. B. Brot mit Dips, Rohkost, Käse und Oliven. Unverträglichkeiten oder vegan? Gib es bei der Anfrage an.",
+    SNACK.titel,
+    `Auf Wunsch dazu: ${euro(SNACK.proPerson)} pro Person (zu zweit ${euro(SNACK.proPerson * 2)}). ${SNACK.text}. Unverträglichkeiten oder vegan? Gib es bei der Buchung an.`,
   ],
   ["Lederfarben", "Verschiedene Farben zur Auswahl vor Ort, je nach Verfügbarkeit"],
-  ["Startzeiten", "Jeden Tag zwischen 11 und 17 Uhr, zur vollen Stunde"],
+  ["Startzeiten", `${startzeitenText(W)}. Montags finden keine Workshops statt.`],
   ["Sicherheit", "Du arbeitest mit scharfem Werkzeug – zu Beginn zeige ich dir den sicheren Umgang damit"],
-  ["Ort", `${ECKDATEN.ort} – die genaue Adresse kommt mit der Terminbestätigung`],
+  ["Ort", `${ALLGEMEIN.ort} – die genaue Adresse kommt mit der Terminbestätigung`],
 ];
 
 export function WorkshopPreise() {
-  const [allein, zuZweit] = PREISE;
+  const [allein, zuZweit] = W.preise;
   return (
     <section id="preise" className="scroll-mt-36 border-t border-line bg-sand">
       <div className="mx-auto grid max-w-container gap-14 px-5 py-24 sm:px-8 lg:grid-cols-[1fr_1fr] lg:gap-20 lg:py-28">
@@ -306,8 +317,9 @@ export function WorkshopPreise() {
               ))}
             </ul>
             <p className="mt-4 text-[0.78rem] leading-relaxed text-ink/60">
-              Endpreise inklusive Material, Getränken und Snacks. Gemäß §&nbsp;19 UStG wird keine
-              Umsatzsteuer berechnet.
+              Endpreise inklusive Material und Getränken. Das {SNACK.titel} kannst du bei der Buchung für{" "}
+              {euro(SNACK.proPerson)} pro Person dazunehmen. Gemäß §&nbsp;19 UStG wird keine Umsatzsteuer
+              berechnet.
             </p>
             <a
               href="#buchen"
@@ -362,14 +374,16 @@ export function WorkshopPreise() {
 
 /* ---------------------------- Fragen ---------------------------- */
 
-const FRAGEN: { f: string; a: React.ReactNode | string[] }[] = [
+export type Frage = { f: string; a: React.ReactNode | string[] };
+
+const FRAGEN: Frage[] = [
   {
     f: "Brauche ich Vorkenntnisse?",
     a: "Nein. Ich zeige dir jeden Schritt, und du arbeitest in deinem eigenen Tempo.",
   },
   {
     f: "Was ist im Preis enthalten?",
-    a: "Leder, Garn und Werkzeug, dazu alkoholfreie Getränke und vegetarische Snacks. Dein fertiges Portemonnaie nimmst du direkt mit.",
+    a: `Leder, Garn und Werkzeug, dazu alkoholfreie Getränke. Dein fertiges Portemonnaie nimmst du direkt mit. Ein ${SNACK.titel} kannst du für ${euro(SNACK.proPerson)} pro Person dazubuchen.`,
   },
   { f: "Welches Portemonnaie nähe ich?", a: MODELL_TEXT },
   {
@@ -392,7 +406,7 @@ const FRAGEN: { f: string; a: React.ReactNode | string[] }[] = [
   },
   {
     f: "Wie lange dauert der Workshop?",
-    a: `Etwa ${ECKDATEN.stunden}. Eine kleine Pause gibt es, wann immer du möchtest. Start ist jeden Tag zwischen 11 und 17 Uhr.`,
+    a: `Etwa ${W.stunden}, je nach Modell. Eine kleine Pause gibt es, wann immer du möchtest. Start ist ${startzeitenText(W).replace("Dienstag bis Sonntag, Start", "dienstags bis sonntags")}.`,
   },
   { f: "Wie bezahle ich?", a: ZAHLUNG_TEXT },
   { f: "Was passiert, wenn ich absagen muss?", a: STORNO },
@@ -403,11 +417,17 @@ const FRAGEN: { f: string; a: React.ReactNode | string[] }[] = [
   },
   {
     f: "Gibt es etwas zu essen?",
-    a: "Ja: alkoholfreie Getränke und vegetarische Snacks, zum Beispiel Brot mit Dips, Rohkost, Käse und Oliven. Hast du eine Unverträglichkeit oder isst du vegan, gib es bei der Anfrage an – dann berücksichtige ich das bei den Snacks.",
+    a: `Alkoholfreie Getränke sind inklusive. Ein ${SNACK.titel} (${SNACK.text}) kannst du bei der Buchung dazunehmen – ${euro(SNACK.proPerson)} pro Person, zu zweit ${euro(SNACK.proPerson * 2)}. Hast du eine Unverträglichkeit oder isst du vegan, gib es dabei an.`,
   },
 ];
 
-export function WorkshopFragen() {
+export function WorkshopFragen({
+  fragen = FRAGEN,
+  titel = "Gut vorbereitet.",
+}: {
+  fragen?: Frage[];
+  titel?: string;
+}) {
   return (
     <section id="fragen" className="scroll-mt-36 border-t border-line bg-cream">
       <div className="mx-auto grid max-w-container gap-12 px-5 py-24 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20 lg:py-28">
@@ -416,7 +436,7 @@ export function WorkshopFragen() {
             <span className="h-px w-8 bg-cognac" />
             Fragen
           </p>
-          <h2 className={h2}>Gut vorbereitet.</h2>
+          <h2 className={h2}>{titel}</h2>
           <p className="mt-6 max-w-prose text-base leading-relaxed text-stone">
             Deine Frage ist nicht dabei? Schreib mir an{" "}
             <a href={`mailto:${ANFRAGE_EMAIL}`} className={linkKlasse}>
@@ -435,7 +455,7 @@ export function WorkshopFragen() {
         </Reveal>
         <Reveal delay={100}>
           <div className="border-t border-line">
-            {FRAGEN.map((q) => (
+            {fragen.map((q) => (
               <details key={q.f} className="group border-b border-line">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left font-display text-lg text-ink [&::-webkit-details-marker]:hidden">
                   {q.f}

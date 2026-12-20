@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AB_PREIS_WORKSHOP, ECKDATEN, euro } from "@/lib/workshop";
+import { abPreis, euro, type WorkshopArt } from "@/lib/workshop";
 
 /*
   BUCHUNGSLEISTE (nur Handy und Tablet)
@@ -10,7 +10,7 @@ import { AB_PREIS_WORKSHOP, ECKDATEN, euro } from "@/lib/workshop";
   und verschwindet wieder, wenn die Buchung im Bild ist. So ist „Termin
   anfragen“ auf der langen Seite immer nur einen Daumen entfernt.
 */
-export default function WorkshopStickyCta() {
+export default function WorkshopStickyCta({ workshop }: { workshop: WorkshopArt }) {
   const [sichtbar, setSichtbar] = useState(false);
 
   useEffect(() => {
@@ -41,8 +41,8 @@ export default function WorkshopStickyCta() {
     >
       <div className="mx-auto flex max-w-container items-center justify-between gap-4 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-8">
         <p className="min-w-0 text-[0.82rem] leading-snug text-stone">
-          <span className="block truncate font-display text-[1.02rem] text-ink">Portemonnaie-Workshop</span>
-          ab {euro(AB_PREIS_WORKSHOP)} p. P. · {ECKDATEN.dauerKurz}
+          <span className="block truncate font-display text-[1.02rem] text-ink">{workshop.name}</span>
+          ab {euro(abPreis(workshop))} p. P. · {workshop.dauerKurz}
         </p>
         <a
           href="#buchen"

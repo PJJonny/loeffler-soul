@@ -1,11 +1,11 @@
 import Image from "next/image";
 import Reveal from "./Reveal";
 import { ZoomImage, type LightboxItem } from "./Lightbox";
-import { AB_PREIS_WORKSHOP, ECKDATEN, euro } from "@/lib/workshop";
+import { AB_PREIS_WORKSHOP, euro } from "@/lib/workshop";
 
 /*
-  HINWEIS AUF DEN WORKSHOP (Startseite, nach „Handwerk“)
-  Führt zur Seite /workshops. Texte zum Workshop: lib/workshop.ts.
+  HINWEIS AUF DIE WORKSHOPS (Startseite, nach „Handwerk“)
+  Führt zur Übersicht /workshops. Angaben zu den Workshops: lib/workshop.ts.
 */
 
 const BILD: LightboxItem = {
@@ -36,31 +36,31 @@ export default function WorkshopTeaser() {
         <Reveal delay={120}>
           <p className="mb-5 flex items-center gap-3 text-[0.7rem] uppercase tracking-eyebrow text-cognac-deep">
             <span className="h-px w-8 bg-cognac" />
-            Neu · Workshop mit Alina in Konstanz
+            Workshops mit Alina in Konstanz
           </p>
           <h2 className="font-display text-3xl font-normal leading-tight text-ink sm:text-4xl">
-            Näh dein eigenes Portemonnaie.
+            Mach es selbst – mit Leder, von Hand.
           </h2>
           <p className="mt-6 max-w-prose text-base leading-relaxed text-ink/75 sm:text-lg">
-            Allein oder zu zweit zeige ich dir in meinem Atelier, wie aus einem Stück Leder dein
-            Portemonnaie wird – nur für Karten oder mit Münzfach, vom Zuschnitt bis zur letzten Naht. Keine
-            Vorkenntnisse nötig, Material inklusive.
+            Allein oder zu zweit zeige ich dir in meinem Atelier, wie aus einem Stück Leder etwas Eigenes
+            wird. Näh dein eigenes Portemonnaie – bald gibt es auch einen Workshop für kleine Accessoires.
+            Keine Vorkenntnisse nötig, Material inklusive.
           </p>
           <p className="mt-5 text-sm text-ink/70">
-            {ECKDATEN.stunden} · allein oder zu zweit · ab {euro(AB_PREIS_WORKSHOP)} pro Person
+            Allein oder zu zweit · ab {euro(AB_PREIS_WORKSHOP)} pro Person
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
             <a
               href="/workshops"
               className="group inline-flex items-center gap-3 bg-ink px-7 py-3.5 text-[0.72rem] uppercase tracking-eyebrow text-cream transition-colors duration-300 hover:bg-espresso"
             >
-              Zum Workshop
+              Zu den Workshops
               <span aria-hidden="true" className="transition-transform duration-300 ease-soft group-hover:translate-x-1">
                 →
               </span>
             </a>
-            <a href="/workshops#buchen" className="link-underline text-[0.74rem] uppercase tracking-wide text-ink/75 hover:text-ink">
-              Termin anfragen
+            <a href="/workshops/portemonnaie" className="link-underline text-[0.74rem] uppercase tracking-wide text-ink/75 hover:text-ink">
+              Portemonnaie-Workshop
             </a>
           </div>
         </Reveal>

@@ -6,24 +6,150 @@
   Alina gibt den Workshop allein.
 */
 
-/** Preise pro Person (Endpreise, § 19 UStG). Im Atelier sind höchstens 2 Personen möglich. */
-export const PREISE: { personen: number; titel: string; proPerson: number }[] = [
-  { personen: 1, titel: "Allein", proPerson: 199 },
-  { personen: 2, titel: "Zu zweit", proPerson: 129 },
-];
+/*
+  WORKSHOP-ARTEN
+  --------------
+  Jede Art bekommt eine Karte auf der Übersicht /workshops. Buchbare Arten
+  haben eine eigene Seite (/workshops/<slug>) mit Buchung; Arten mit
+  status "bald" erscheinen als „Coming soon“ (mit Vormerken über das
+  Kontaktformular). Wird der Accessoire-Workshop buchbar: status auf
+  "buchbar", Preise und cal.com-Termintyp eintragen und eine Seite anlegen
+  (Vorlage: app/workshops/portemonnaie/page.tsx).
+*/
 
+export type Preisstufe = { personen: number; titel: string; proPerson: number };
+
+export type WorkshopArt = {
+  slug: string;
+  /** Name, z. B. auf Bewertungen und in der Buchungsanfrage */
+  name: string;
+  /** Überschrift der Karte auf der Übersicht */
+  titel: string;
+  status: "buchbar" | "bald";
+  /** Text der Karte auf der Übersicht */
+  text: string;
+  dauer: string;
+  stunden: string;
+  dauerKurz: string;
+  /** Dauer in Minuten (für die Pause zwischen zwei Terminen am selben Tag) */
+  minuten: number;
+  /**
+   * Wie viele Termine dieser Art an einem Samstag/Sonntag stattfinden dürfen
+   * (unter der Woche immer nur einer). Zwischen zwei Terminen liegt
+   * mindestens PAUSE_MINUTEN Pause. Andere Workshops gibt es an so einem Tag nicht.
+   */
+  maxAmWochenende: number;
+  /** Preise pro Person (Endpreise, § 19 UStG) – leer, solange noch nicht buchbar */
+  preise: Preisstufe[];
+  /** Mögliche Startzeiten (Ruhetage siehe RUHETAGE). Mit cal.com zeigt die Website nur freie Zeiten aus dieser Liste. */
+  startzeiten: string[];
+  /** cal.com: Benutzername/Termintyp (ohne https://cal.com/) – leer = ohne cal.com */
+  calLink: string;
+};
+
+export const PORTEMONNAIE: WorkshopArt = {
+  slug: "portemonnaie",
+  name: "Portemonnaie-Workshop",
+  titel: "Dein eigenes Portemonnaie",
+  status: "buchbar",
+  text: "Aus verschiedenen Schnittmustern wählst du dein Portemonnaie – nur für Karten oder mit Münzfach – und nähst es vom Zuschnitt bis zur letzten Naht selbst.",
+  dauer: "ca. 5 Stunden, je nach Modell",
+  stunden: "5 Stunden",
+  dauerKurz: "ca. 5 Std.",
+  minuten: 300,
+  maxAmWochenende: 1,
+  preise: [
+    { personen: 1, titel: "Allein", proPerson: 249 },
+    { personen: 2, titel: "Zu zweit", proPerson: 149 },
+  ],
+  startzeiten: ["11:00", "12:00", "13:00", "14:00", "15:00"],
+  calLink: "alina-loeffler/workshop",
+};
+
+export const ACCESSOIRES: WorkshopArt = {
+  slug: "accessoires",
+  name: "Accessoire-Workshop",
+  titel: "Kleine Accessoires",
+  status: "bald",
+  text: "Du wählst aus verschiedenen kleinen Accessoires: einfache Täschchen mit Druckknopf, Schlüsselanhänger, Lesezeichen, Brillenetuis und mehr.",
+  dauer: "ca. 2 Stunden",
+  stunden: "2 Stunden",
+  dauerKurz: "ca. 2 Std.",
+  minuten: 120,
+  maxAmWochenende: 2,
+  preise: [],
+  startzeiten: ["11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"],
+  calLink: "",
+};
+
+/** Reihenfolge auf der Übersicht */
+export const WORKSHOPS: WorkshopArt[] = [PORTEMONNAIE, ACCESSOIRES];
+
+export const BUCHBARE_WORKSHOPS = WORKSHOPS.filter((w) => w.status === "buchbar");
+
+export function workshopNach(slug: unknown): WorkshopArt | undefined {
+  return WORKSHOPS.find((w) => w.slug === slug);
+}
+
+export function workshopPfad(w: WorkshopArt) {
+  return `/workshops/${w.slug}`;
+}
+
+/** Im Atelier sind höchstens 2 Personen möglich. */
 export const MAX_PERSONEN = 2;
 
-/** Günstigster Preis pro Person (für „ab … €“) */
-export const AB_PREIS_WORKSHOP = Math.min(...PREISE.map((p) => p.proPerson));
+/** Günstigster Preis pro Person eines Workshops (für „ab … €“) */
+export function abPreis(w: WorkshopArt = PORTEMONNAIE) {
+  return Math.min(...w.preise.map((p) => p.proPerson));
+}
 
-export function preisFuer(personen: number) {
-  const stufe = PREISE.find((p) => p.personen === personen) ?? PREISE[0];
-  return { proPerson: stufe.proPerson, gesamt: stufe.proPerson * stufe.personen };
+/** Günstigster Preis über alle buchbaren Workshops */
+export const AB_PREIS_WORKSHOP = Math.min(...BUCHBARE_WORKSHOPS.map((w) => abPreis(w)));
+
+/**
+ * Snack-Brett – nicht im Preis enthalten, bei der Buchung dazu wählbar.
+ * Preis pro Person (allein 25 €, zu zweit 50 €). Getränke sind inklusive.
+ */
+export const SNACK = {
+  titel: "Snack-Brett",
+  proPerson: 25,
+  text: "Vegetarisch, z. B. Brot mit Dips, Rohkost, Käse und Oliven",
+};
+
+export function preisFuer(personen: number, w: WorkshopArt = PORTEMONNAIE, snack = false) {
+  const stufe = w.preise.find((p) => p.personen === personen) ?? w.preise[0];
+  const workshop = stufe.proPerson * stufe.personen;
+  const snackPreis = snack ? SNACK.proPerson * stufe.personen : 0;
+  return { proPerson: stufe.proPerson, workshop, snack: snackPreis, gesamt: workshop + snackPreis };
 }
 
 export function euro(betrag: number) {
   return `${betrag.toLocaleString("de-DE")} €`;
+}
+
+/** Pause zwischen zwei Workshops am selben Tag (nur Accessoires am Wochenende) */
+export const PAUSE_MINUTEN = 60;
+
+/** Ist dieser Tag ("JJJJ-MM-TT") ein Samstag oder Sonntag? */
+export function istWochenende(datum: string) {
+  const tag = new Date(`${datum}T12:00:00Z`).getUTCDay();
+  return tag === 0 || tag === 6;
+}
+
+/** Ruhetage (0 = Sonntag, 1 = Montag …) – montags finden keine Workshops statt */
+export const RUHETAGE = [1];
+export const RUHETAG_TEXT = "Dienstag bis Sonntag";
+
+/** Startzeiten als Text, z. B. „Dienstag bis Sonntag, Start zwischen 11 und 15 Uhr zur vollen Stunde“ */
+export function startzeitenText(w: WorkshopArt) {
+  const erste = parseInt(w.startzeiten[0], 10);
+  const letzte = parseInt(w.startzeiten[w.startzeiten.length - 1], 10);
+  return `${RUHETAG_TEXT}, Start zwischen ${erste} und ${letzte} Uhr zur vollen Stunde`;
+}
+
+/** Ist dieser Tag ("JJJJ-MM-TT") ein Ruhetag? */
+export function istRuhetag(datum: string) {
+  return RUHETAGE.includes(new Date(`${datum}T12:00:00Z`).getUTCDay());
 }
 
 /**
@@ -34,25 +160,57 @@ export function euro(betrag: number) {
  */
 export const KONTAKT_WORKSHOP_LINK = "/?anliegen=workshop#kontakt";
 
+/** Vormerken für einen Workshop, der noch nicht buchbar ist (Kontaktformular, Anliegen vorausgewählt) */
+export const VORMERKEN_LINK = "/?anliegen=vormerken#kontakt";
+
 /** E-Mail für Workshop-Fragen (und Ausweichweg, falls das Formular nicht sendet) */
 export const ANFRAGE_EMAIL = "info@loefflersoul.de";
 
-/** Mögliche Startzeiten (jeden Tag, im Stundentakt). Mit cal.com zeigt die Website nur freie Zeiten aus dieser Liste. */
-export const STARTZEITEN = ["11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"];
-
-export const ECKDATEN = {
-  dauer: "ca. 4 Stunden",
-  stunden: "4 Stunden",
-  dauerKurz: "4 Std.",
+/** Gilt für alle Workshops */
+export const ALLGEMEIN = {
   pause: "kleine Pause, wann immer du möchtest",
   ort: "Mein Atelier in Konstanz, am Münsterplatz",
 };
 
-/** Modellwahl – Text für „Dein Ergebnis“ und die Fragen (Ablauf-Schritt 02 und Teilnahmebedingungen erwähnen sie mit eigenen Worten) */
+/** Modellwahl beim Portemonnaie – Text für „Dein Ergebnis“ und die Fragen */
 export const MODELL_TEXT =
   "Du wählst aus verschiedenen Schnittmustern das Portemonnaie aus, das am besten zu dir passt. Ob nur für Karten oder mit Münzfach – das entscheidest du.";
 
-/** Ablauf – Schritt 1 bis 6 */
+/** So läuft ein Workshop ab – allgemein, für die Übersicht */
+export const ABLAUF_ALLGEMEIN: { n: string; titel: string; text: string }[] = [
+  {
+    n: "01",
+    titel: "Ankommen und Einführung",
+    text: "Bei einem Getränk zeige ich dir Material, Werkzeug und die wichtigsten Handgriffe – und wie du sicher mit dem scharfen Werkzeug arbeitest.",
+  },
+  {
+    n: "02",
+    titel: "Modell und Leder",
+    text: "Du wählst, was du machen möchtest, und suchst dir dein Leder aus – verschiedene Farben, je nach Verfügbarkeit.",
+  },
+  {
+    n: "03",
+    titel: "Zuschnitt",
+    text: "Du überträgst das Schnittmuster auf das Leder und schneidest die Teile von Hand aus.",
+  },
+  {
+    n: "04",
+    titel: "Von Hand fertigen",
+    text: "Nahtlöcher stanzen, nähen, Druckknopf setzen – Schritt für Schritt, in Ruhe und mit meiner Anleitung.",
+  },
+  {
+    n: "05",
+    titel: "Feinschliff",
+    text: "Letzte Korrekturen, die Kanten werden versiegelt – und dein Stück ist fertig.",
+  },
+  {
+    n: "06",
+    titel: "Mitnehmen",
+    text: "Was du gemacht hast, nimmst du direkt mit nach Hause.",
+  },
+];
+
+/** Ablauf des Portemonnaie-Workshops – Schritt 1 bis 6 */
 export const ABLAUF: { n: string; titel: string; text: string }[] = [
   {
     n: "01",
@@ -130,21 +288,27 @@ export const SICHERHEIT_TEXT =
   (app/api/workshop/…, lib/calcom.ts); die Besucher selbst haben keinen
   Kontakt zu cal.com.
 
-  CAL_LINK = Benutzername/Termintyp bei cal.com (ohne https://cal.com/).
-  Wird CAL_LINK geleert (""), gelten die festen Regeln unten (Startzeiten,
-  Vorlauf, gesperrte Tage) und die Anfrage kommt nur per E-Mail an
-  loefflersoul@gmail.com (über Web3Forms, siehe lib/formular.ts) – dann
-  ohne Abgleich mit dem Kalender. Die Datenschutzerklärung passt sich
-  automatisch an. Einrichtung: README, Abschnitt „Workshops & cal.com“.
+  Pro Workshop-Art steht der cal.com-Termintyp in calLink (oben), z. B.
+  "alina-loeffler/workshop". Die Dauer des Termintyps in cal.com muss zur
+  Dauer des Workshops passen (Portemonnaie 5 Stunden), sonst stimmen die
+  freien Zeiten nicht. Ist calLink leer (""), gelten die festen Regeln
+  (Startzeiten, Ruhetage, Vorlauf, gesperrte Tage) und die Anfrage kommt
+  nur per E-Mail an loefflersoul@gmail.com (über Web3Forms, siehe
+  lib/formular.ts) – dann ohne Abgleich mit dem Kalender.
+  Einrichtung: README, Abschnitt „Workshops & cal.com“.
 */
-export const CAL_LINK = "alina-loeffler/workshop";
 
-/** Volle Adresse der Buchungsseite bei cal.com */
-export const CAL_URL = CAL_LINK ? `https://cal.com/${CAL_LINK}` : "";
+/** Nutzt irgendein Workshop cal.com? (für die Datenschutzerklärung) */
+export const CAL_LINK = WORKSHOPS.map((w) => w.calLink).find(Boolean) ?? "";
 
-/** cal.com-Benutzername und Termintyp (aus CAL_LINK) */
-export const CAL_BENUTZER = CAL_LINK.split("/")[0] ?? "";
-export const CAL_TERMINTYP = CAL_LINK.split("/")[1] ?? "";
+/** cal.com-Benutzername und Termintyp eines Workshops */
+export function calDaten(w: WorkshopArt) {
+  const [benutzer = "", termintyp = ""] = w.calLink.split("/");
+  return { benutzer, termintyp };
+}
+
+/** Termintypen aller Workshops (ein Workshop pro Tag – egal welcher) */
+export const ALLE_TERMINTYPEN = WORKSHOPS.map((w) => calDaten(w).termintyp).filter(Boolean);
 
 /** Zeitzone des Ateliers – alle Termine gelten in Konstanzer Zeit */
 export const ZEITZONE = "Europe/Berlin";

@@ -3,20 +3,26 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { LightboxProvider } from "@/components/Lightbox";
 import {
-  WorkshopAblauf,
-  WorkshopEinstieg,
-  WorkshopErgebnis,
-  WorkshopFragen,
-  WorkshopPreise,
-} from "@/components/workshop/WorkshopSeite";
-import WorkshopBuchung from "@/components/workshop/WorkshopBuchung";
+  AblaufAllgemein,
+  FRAGEN_ALLGEMEIN,
+  GutZuWissen,
+  UebersichtEinstieg,
+  WorkshopAuswahl,
+} from "@/components/workshop/WorkshopUebersicht";
+import { WorkshopFragen } from "@/components/workshop/WorkshopSeite";
 import WorkshopBewertungen from "@/components/workshop/WorkshopBewertungen";
-import WorkshopStickyCta from "@/components/workshop/WorkshopStickyCta";
+import AlteLinks from "@/components/workshop/AlteLinks";
 import { OPEN_GRAPH } from "@/lib/site";
 import { AB_PREIS_WORKSHOP } from "@/lib/workshop";
 
-const TITEL = "Leder-Workshop in Konstanz: Portemonnaie selbst nähen";
-const BESCHREIBUNG = `Näh dein eigenes Leder-Portemonnaie von Hand – allein oder zu zweit, mit Alina Loeffler am Münsterplatz in Konstanz. Material und Snacks inklusive, ab ${AB_PREIS_WORKSHOP} € p. P.`;
+/*
+  WORKSHOP-ÜBERSICHT (/workshops)
+  Allgemeines, Auswahl der Workshops, Ablauf, alle Bewertungen, Fragen.
+  Jeder buchbare Workshop hat seine eigene Seite, z. B. /workshops/portemonnaie.
+*/
+
+const TITEL = "Leder-Workshops in Konstanz";
+const BESCHREIBUNG = `Leder-Workshops mit Alina Loeffler in ihrem Atelier am Münsterplatz in Konstanz: Portemonnaie von Hand nähen, bald auch kleine Accessoires. Allein oder zu zweit, ab ${AB_PREIS_WORKSHOP} € p. P.`;
 
 export const metadata: Metadata = {
   title: TITEL,
@@ -34,20 +40,19 @@ export const metadata: Metadata = {
 export default function WorkshopsPage() {
   return (
     <>
+      <AlteLinks />
       <Header current="/workshops" />
       <main id="hauptinhalt">
         <LightboxProvider>
-          <WorkshopEinstieg />
-          <WorkshopErgebnis />
-          <WorkshopAblauf />
+          <UebersichtEinstieg />
+          <WorkshopAuswahl />
+          <AblaufAllgemein />
           <WorkshopBewertungen />
-          <WorkshopPreise />
-          <WorkshopBuchung />
-          <WorkshopFragen />
+          <GutZuWissen />
+          <WorkshopFragen fragen={FRAGEN_ALLGEMEIN} titel="Gut vorbereitet." />
         </LightboxProvider>
       </main>
       <Footer />
-      <WorkshopStickyCta />
     </>
   );
 }

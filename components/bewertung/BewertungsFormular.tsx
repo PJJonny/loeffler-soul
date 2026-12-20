@@ -5,15 +5,16 @@ import Sterne, { STERN_PFAD } from "./Sterne";
 import InstagramIcon from "../InstagramIcon";
 import { INSTAGRAM_URL } from "@/lib/shop";
 import { SITE_URL } from "@/lib/site";
-import { ANFRAGE_EMAIL } from "@/lib/workshop";
+import { ANFRAGE_EMAIL, BUCHBARE_WORKSHOPS, workshopNach } from "@/lib/workshop";
+import { verkleinereFoto } from "@/lib/foto-verkleinern";
 import { sendeFormular } from "@/lib/formular";
 import {
   ANONYM,
   BEWERTUNGEN_API,
+  FOTOS_MAX,
   STERNE_TEXTE,
   TEXT_MAX,
   TEXT_MIN,
-  WORKSHOP_NAME,
   vorname,
 } from "@/lib/bewertungen";
 
@@ -22,8 +23,10 @@ import {
   ------------------------------
   In drei kurzen Schritten wie das Formular im Shop (judge.me):
   1 Sterne (ein Tipp genügt, es geht automatisch weiter)
-  2 Text
+  2 Text und bis zu 3 Fotos (optional, werden im Browser verkleinert)
   3 Name (Pflicht), Wahl „anonym veröffentlichen“, Einwilligung
+  Workshop: Gibt es mehrere buchbare Workshops, wählt man ihn in Schritt 1
+  (oder er steht schon fest über den Link, z. B. /bewerten?workshop=portemonnaie).
   Danach: Dankeschön. Veröffentlicht wird erst nach Alinas Freigabe.
   Fürs Handy gebaut – die meisten kommen über den QR-Code.
 */
@@ -44,6 +47,11 @@ export default function BewertungsFormular() {
   const [text, setText] = useState("");
   const [name, setName] = useState("");
   const [anonym, setAnonym] = useState(false);
+  const [workshop, setWorkshop] = useState(BUCHBARE_WORKSHOPS.length === 1 ? BUCHBARE_WORKSHOPS[0].slug : "");
+  const [fotos, setFotos] = useState<string[]>([]);
+  const [fotoLaeuft, setFotoLaeuft] = useState(false);
+  const [fotoFehler, setFotoFehler] = useState("");
+  const fotoInput = useRef<HTMLInputElement | null>(null);
   const [zustimmung, setZustimmung] = useState(false);
   const [fehler, setFehler] = useState("");
   const [senden, setSenden] = useState<"idle" | "laeuft" | "fehler">("idle");
@@ -65,13 +73,51 @@ export default function BewertungsFormular() {
 
   useEffect(() => () => window.clearTimeout(weiterTimer.current), []);
 
+  // Workshop aus dem Link übernehmen (z. B. QR-Code für einen bestimmten Workshop)
+  useEffect(() => {
+    const w = workshopNach(new URLSearchParams(window.location.search).get("workshop"));
+    if (w && BUCHBARE_WORKSHOPS.includes(w)) setWorkshop(w.slug);
+  }, []);
+
+  const workshopName = workshopNach(workshop)?.name ?? "Workshop";
+  const mehrereWorkshops = BUCHBARE_WORKSHOPS.length > 1;
+
+  async function fotosHinzufuegen(e: React.ChangeEvent<HTMLInputElement>) {
+    const dateien = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    if (!dateien.length) return;
+    setFotoFehler("");
+    const frei = FOTOS_MAX - fotos.length;
+    if (dateien.length > frei) setFotoFehler(`Du kannst höchstens ${FOTOS_MAX} Fotos anhängen.`);
+    setFotoLaeuft(true);
+    const neu: string[] = [];
+    for (const datei of dateien.slice(0, Math.max(0, frei))) {
+      try {
+        neu.push(await verkleinereFoto(datei));
+      } catch {
+        setFotoFehler("Ein Foto konnte ich leider nicht lesen. Probier bitte ein anderes (JPG oder PNG).");
+      }
+    }
+    setFotos((alt) => [...alt, ...neu].slice(0, FOTOS_MAX));
+    setFotoLaeuft(false);
+  }
+
   const anzeigename = anonym ? ANONYM : vorname(name) || "Dein Vorname";
   const angezeigt = hover || sterne;
 
   const waehleSterne = (n: number) => {
     setSterne(n);
     window.clearTimeout(weiterTimer.current);
-    weiterTimer.current = window.setTimeout(() => setSchritt(2), 450);
+    // Mit Workshop-Auswahl geht es erst weiter, wenn auch der Workshop gewählt ist
+    if (workshop) weiterTimer.current = window.setTimeout(() => setSchritt(2), 450);
+  };
+
+  const waehleWorkshop = (slug: string) => {
+    setWorkshop(slug);
+    if (sterne) {
+      window.clearTimeout(weiterTimer.current);
+      weiterTimer.current = window.setTimeout(() => setSchritt(2), 450);
+    }
   };
 
   const weiterZuName = () => {
@@ -93,19 +139,30 @@ export default function BewertungsFormular() {
       const res = await fetch(BEWERTUNGEN_API, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ sterne, text: text.trim(), name: name.trim(), anonym, zustimmung, botcheck: !!botcheck }),
+        body: JSON.stringify({
+          sterne,
+          text: text.trim(),
+          name: name.trim(),
+          anonym,
+          workshop,
+          fotos,
+          zustimmung,
+          botcheck: !!botcheck,
+        }),
       });
       const j: { ok?: boolean } | null = await res.json().catch(() => null);
       if (res.ok && j?.ok) {
         // Benachrichtigung an Alina (per E-Mail über Web3Forms) – kein Spam-Fall, kein Warten darauf
         if (!botcheck) {
           void sendeFormular({
-            subject: `Neue Workshop-Bewertung: ${sterne} von 5 Sternen`,
+            subject: `Neue Bewertung (${workshopName}): ${sterne} von 5 Sternen`,
             from_name: "LOEFFLER SOUL – Bewertungen",
+            Workshop: workshopName,
             Sterne: `${"★".repeat(sterne)}${"☆".repeat(5 - sterne)} (${sterne} von 5)`,
             Name: name.trim(),
             Veroeffentlichen: anonym ? "anonym" : `mit Vornamen (${vorname(name)})`,
             Bewertung: text.trim(),
+            Fotos: fotos.length ? `${fotos.length} – ansehen und freigeben auf der Freigabe-Seite` : "keine",
             Freigeben: `${SITE_URL}/bewertungen/freigabe`,
           });
         }
@@ -120,7 +177,7 @@ export default function BewertungsFormular() {
   }
 
   const mailto = `mailto:${ANFRAGE_EMAIL}?subject=${encodeURIComponent("Meine Workshop-Bewertung")}&body=${encodeURIComponent(
-    `Sterne: ${sterne} von 5\n\n${text.trim()}\n\nName: ${name.trim()}\nVeröffentlichen: ${anonym ? "anonym" : "mit Vornamen"}`
+    `Workshop: ${workshopName}\nSterne: ${sterne} von 5\n\n${text.trim()}\n\nName: ${name.trim()}\nVeröffentlichen: ${anonym ? "anonym" : "mit Vornamen"}`
   )}`;
 
   return (
@@ -131,7 +188,9 @@ export default function BewertungsFormular() {
         {/* ---------- 1 · Sterne ---------- */}
         {schritt === 1 ? (
           <div className="text-center">
-            <p className="text-[0.68rem] uppercase tracking-eyebrow text-stone">{WORKSHOP_NAME}</p>
+            {!mehrereWorkshops ? (
+              <p className="text-[0.68rem] uppercase tracking-eyebrow text-stone">{workshopName}</p>
+            ) : null}
             <h1 ref={kopf} tabIndex={-1} className="mt-4 font-display text-[2rem] font-normal leading-tight text-ink outline-none focus:outline-none focus-visible:outline-none sm:text-[2.4rem]">
               Wie war dein Workshop?
             </h1>
@@ -166,7 +225,32 @@ export default function BewertungsFormular() {
             <p className="mt-3 h-6 text-[0.95rem] text-ink" aria-live="polite">
               {angezeigt ? STERNE_TEXTE[angezeigt - 1] : ""}
             </p>
-            <p className="mt-6 text-[0.8rem] text-stone">Tipp einfach auf die Sterne.</p>
+            {mehrereWorkshops ? (
+              <div className="mt-8">
+                <p className="text-[0.68rem] uppercase tracking-eyebrow text-stone" id="workshop-wahl">
+                  Welcher Workshop war es?
+                </p>
+                <div className="mt-3 flex flex-wrap justify-center gap-2" role="radiogroup" aria-labelledby="workshop-wahl">
+                  {BUCHBARE_WORKSHOPS.map((w) => (
+                    <button
+                      key={w.slug}
+                      type="button"
+                      role="radio"
+                      aria-checked={workshop === w.slug}
+                      onClick={() => waehleWorkshop(w.slug)}
+                      className={`border px-4 py-2.5 text-[0.9rem] transition-colors ${
+                        workshop === w.slug ? "border-ink bg-ink text-cream" : "border-line bg-cream text-ink hover:border-ink"
+                      }`}
+                    >
+                      {w.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+            <p className="mt-6 text-[0.8rem] text-stone">
+              {mehrereWorkshops ? "Tipp auf die Sterne und wähl deinen Workshop." : "Tipp einfach auf die Sterne."}
+            </p>
           </div>
         ) : null}
 
@@ -207,6 +291,70 @@ export default function BewertungsFormular() {
                 {text.length}/{TEXT_MAX}
               </span>
             </div>
+            {/* Fotos (optional) */}
+            <div className="mt-7">
+              <p className="text-[0.68rem] uppercase tracking-eyebrow text-stone">Fotos (optional)</p>
+              <p className="mt-2 text-[0.85rem] leading-relaxed text-stone">
+                Zeig gern dein fertiges Stück oder einen Moment aus dem Workshop – bis zu {FOTOS_MAX} Fotos.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-3">
+                {fotos.map((src, i) => (
+                  <div key={i} className="relative h-24 w-24 overflow-hidden rounded-[6px] bg-sand">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={src} alt={`Dein Foto ${i + 1}`} className="h-full w-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFotos((alt) => alt.filter((_, j) => j !== i));
+                        setFotoFehler("");
+                      }}
+                      aria-label={`Foto ${i + 1} entfernen`}
+                      className="absolute right-1 top-1 flex h-7 w-7 items-center justify-center rounded-full bg-ink/80 text-[0.9rem] leading-none text-cream transition-colors hover:bg-ink"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+                {fotos.length < FOTOS_MAX ? (
+                  <button
+                    type="button"
+                    onClick={() => fotoInput.current?.click()}
+                    disabled={fotoLaeuft}
+                    className="flex h-24 w-24 flex-col items-center justify-center gap-1 rounded-[6px] border border-dashed border-ink/30 bg-cream text-ink transition-colors hover:border-ink disabled:opacity-50"
+                  >
+                    {fotoLaeuft ? (
+                      <span className="text-[0.75rem] text-stone">Lädt …</span>
+                    ) : (
+                      <>
+                        <span aria-hidden="true" className="text-[1.6rem] leading-none">+</span>
+                        <span className="text-[0.72rem]">Foto</span>
+                      </>
+                    )}
+                  </button>
+                ) : null}
+              </div>
+              <input
+                ref={fotoInput}
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={fotosHinzufuegen}
+                className="sr-only"
+                tabIndex={-1}
+                aria-hidden="true"
+              />
+              {fotoFehler ? (
+                <p role="alert" className="mt-2 text-[0.8rem] text-cognac-deep">
+                  {fotoFehler}
+                </p>
+              ) : null}
+              {fotos.length ? (
+                <p className="mt-2 text-[0.78rem] leading-relaxed text-stone">
+                  Ob ein Foto mit veröffentlicht wird, entscheide ich bei der Freigabe.
+                </p>
+              ) : null}
+            </div>
+
             <div className="mt-8 flex items-center justify-between gap-4">
               <button type="button" onClick={() => setSchritt(1)} className={zurueck}>
                 ← Zurück
@@ -268,8 +416,16 @@ export default function BewertungsFormular() {
               <div className="pt-4">
                 <Sterne wert={sterne} className="h-5 w-5" label={`${sterne} von 5 Sternen`} />
               </div>
+              {fotos.length ? (
+                <div className="mt-4 flex justify-center gap-2">
+                  {fotos.map((src, i) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img key={i} src={src} alt="" className="h-12 w-12 rounded-[4px] object-cover" />
+                  ))}
+                </div>
+              ) : null}
               <p className="mt-3 font-semibold text-ink">{anzeigename}</p>
-              <p className="text-[0.85rem] text-stone">{WORKSHOP_NAME}</p>
+              <p className="text-[0.85rem] text-stone">{workshopName}</p>
             </div>
 
             <label className="mt-7 flex cursor-pointer items-start gap-3 text-[0.82rem] leading-relaxed text-stone">
@@ -283,8 +439,14 @@ export default function BewertungsFormular() {
                 className="mt-0.5 h-5 w-5 shrink-0 accent-[#211c17]"
               />
               <span>
-                Ich bin einverstanden, dass meine Bewertung ({anonym ? "Sterne und Text, ohne Namen" : "Sterne, Text und mein Vorname"})
-                auf loefflersoul.de veröffentlicht wird. Meinen vollständigen Namen sieht nur Alina. Widerrufen kann ich
+                Ich bin einverstanden, dass meine Bewertung ({anonym ? "Sterne und Text" : "Sterne, Text und mein Vorname"}
+                {fotos.length ? (fotos.length === 1 ? ", dazu mein Foto, falls Alina es auswählt" : ", dazu meine Fotos, soweit Alina sie auswählt") : ""}
+                {anonym ? ", ohne Namen" : ""}) auf loefflersoul.de veröffentlicht wird. Meinen vollständigen Namen sieht nur Alina.
+                {fotos.length
+                  ? fotos.length === 1
+                    ? " Das Foto habe ich selbst gemacht, und wer darauf zu erkennen ist, ist mit der Veröffentlichung einverstanden."
+                    : " Die Fotos habe ich selbst gemacht, und wer darauf zu erkennen ist, ist mit der Veröffentlichung einverstanden."
+                  : ""} Widerrufen kann ich
                 das jederzeit per E-Mail an {ANFRAGE_EMAIL}. Mehr in den{" "}
                 <a href="/datenschutz" target="_blank" rel="noopener" className={link}>
                   Datenschutzhinweisen

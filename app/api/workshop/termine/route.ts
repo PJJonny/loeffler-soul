@@ -1,8 +1,9 @@
-import { BUCHBAR_MONATE, CAL_LINK } from "@/lib/workshop";
-import { antwort, belegteTage, freieTermine, ortszeit, plusTage } from "@/lib/calcom";
+import { BUCHBAR_MONATE, PORTEMONNAIE, workshopNach } from "@/lib/workshop";
+import { antwort, freieTermine, gebuchteTermine, ortszeit, passtZuBuchungen, plusTage } from "@/lib/calcom";
 
 /*
-  GET /api/workshop/termine?monat=JJJJ-MM
+  GET /api/workshop/termine?workshop=portemonnaie&monat=JJJJ-MM
+  (ohne ?workshop: Portemonnaie)
   Freie Workshop-Termine eines Monats, live aus cal.com:
     { "tage": { "2026-11-05": [{ "zeit": "11:00", "start": "2026-11-05T10:00:00.000Z" }, …] } }
   Ohne ?monat: die nächsten 60 Tage – praktisch, um die Verbindung zu
@@ -11,10 +12,12 @@ import { antwort, belegteTage, freieTermine, ortszeit, plusTage } from "@/lib/ca
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  if (!CAL_LINK) return antwort({ fehler: "cal.com ist nicht eingerichtet" }, 404);
+  const params = new URL(request.url).searchParams;
+  const w = params.has("workshop") ? workshopNach(params.get("workshop")) : PORTEMONNAIE;
+  if (!w || w.status !== "buchbar" || !w.calLink) return antwort({ fehler: "Für diesen Workshop gibt es keine Online-Termine" }, 404);
 
   const heute = ortszeit(new Date()).datum;
-  const monat = new URL(request.url).searchParams.get("monat");
+  const monat = params.get("monat");
   let von = heute;
   let bis = plusTage(heute, 60);
 
@@ -30,10 +33,16 @@ export async function GET(request: Request) {
   }
 
   try {
-    const tage = await freieTermine(von, bis);
+    const tage = await freieTermine(w, von, bis);
     try {
-      // Ein Workshop pro Tag: Tage mit Buchung oder offener Anfrage ausblenden (nur mit API-Schlüssel)
-      for (const tag of Array.from(await belegteTage(von, bis))) delete tage[tag];
+      // Ein Workshop pro Tag (Accessoires am Wochenende bis zu zwei, mit Pause) –
+      // Termine mit Buchung oder offener Anfrage ausblenden (nur mit API-Schlüssel)
+      const gebucht = await gebuchteTermine(von, bis);
+      for (const [tag, liste] of Array.from(gebucht)) {
+        if (!tage[tag]) continue;
+        tage[tag] = tage[tag].filter((slot) => passtZuBuchungen(w, tag, slot.start, liste));
+        if (tage[tag].length === 0) delete tage[tag];
+      }
     } catch (e) {
       console.error("[workshop] Belegte Tage nicht abrufbar:", e);
     }

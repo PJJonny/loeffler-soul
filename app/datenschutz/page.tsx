@@ -113,10 +113,11 @@ export default function DatenschutzPage() {
             </p>
             <p className="mt-3">
               Erst wenn du eine Anfrage absendest, übermitteln wir deine Angaben an
-              cal.com: Name und E-Mail-Adresse, den gewählten Termin, ob du allein
-              oder zu zweit kommst (ggf. mit dem Namen der zweiten Person), die
-              gewünschte Zahlungsart, freiwillige Angaben zu Unverträglichkeiten oder
-              veganer Ernährung sowie deine Nachricht. cal.com trägt die Anfrage in
+              cal.com: Name und E-Mail-Adresse, den gewählten Workshop und Termin, ob
+              du allein oder zu zweit kommst (ggf. mit dem Namen der zweiten Person),
+              ob du ein Snack-Brett dazubuchst, die gewünschte Zahlungsart,
+              freiwillige Angaben zu Unverträglichkeiten oder veganer Ernährung sowie
+              deine Nachricht. cal.com trägt die Anfrage in
               unseren Kalender ein und schickt dir und uns E-Mails zur Anfrage und zur
               Bestätigung. Wir nutzen diese Daten, um den Termin zu bestätigen und den
               Workshop vorzubereiten, durchzuführen und abzurechnen.
@@ -162,8 +163,8 @@ export default function DatenschutzPage() {
           <p>
             Workshop-Anfragen über das Formular auf der Workshop-Seite übermitteln
             wir ebenfalls über Web3Forms an unser E-Mail-Postfach. Verarbeitet
-            werden der gewünschte Termin, ob du allein oder zu zweit kommst, die
-            Namen der Teilnehmenden, deine E-Mail-Adresse, die gewünschte
+            werden der gewünschte Workshop und Termin, ob du allein oder zu zweit
+            kommst, ob du ein Snack-Brett dazubuchst, die Namen der Teilnehmenden, deine E-Mail-Adresse, die gewünschte
             Zahlungsart, freiwillige Angaben zu Unverträglichkeiten oder veganer
             Ernährung und deine Nachricht – zur Bestätigung, Vorbereitung,
             Durchführung und Abrechnung des Workshops (Art. 6 Abs. 1 lit. b DSGVO).
@@ -178,7 +179,7 @@ export default function DatenschutzPage() {
           Soweit es sich um Gesundheitsdaten handelt, verarbeiten wir sie nur mit
           deiner ausdrücklichen Einwilligung (Art. 9 Abs. 2 lit. a DSGVO), die du
           mit der freiwilligen Angabe erteilst. Wir nutzen sie ausschließlich, um
-          die Snacks am Workshoptag darauf abzustimmen, und löschen sie, sobald sie
+          dein Snack-Brett am Workshoptag darauf abzustimmen, und löschen sie, sobald sie
           dafür nicht mehr benötigt werden. Du kannst die Einwilligung jederzeit mit
           Wirkung für die Zukunft widerrufen.
         </p>
@@ -189,16 +190,21 @@ export default function DatenschutzPage() {
         <p>
           Teilnehmende unserer Workshops können über einen Link, den sie von uns
           bekommen, eine Bewertung abgeben. Dabei verarbeiten wir die Sterne, den
-          Text, den Namen, die Wahl, ob die Bewertung anonym erscheinen soll, und
-          den Zeitpunkt. Den Namen nutzen wir, um die Bewertung einer Teilnahme
+          Text, den Namen, den Workshop, die Wahl, ob die Bewertung anonym
+          erscheinen soll, freiwillig angehängte Fotos (bis zu drei) und den
+          Zeitpunkt. Den Namen nutzen wir, um die Bewertung einer Teilnahme
           zuzuordnen. Nach unserer Prüfung veröffentlichen wir die Bewertung auf
           dieser Website – mit Vornamen oder, wenn gewünscht, als „Anonym“. Den
-          vollständigen Namen veröffentlichen wir nicht.
+          vollständigen Namen veröffentlichen wir nicht. Fotos werden vor dem
+          Hochladen verkleinert, dabei werden eingebettete Zusatzdaten wie
+          Aufnahmeort entfernt. Ob wir ein Foto mit veröffentlichen, entscheiden wir
+          für jedes Foto einzeln; nicht veröffentlichte Fotos sehen nur wir.
         </p>
         <p className="mt-3">
           Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Du
           kannst sie jederzeit mit Wirkung für die Zukunft widerrufen, zum Beispiel
-          per E-Mail an info@loefflersoul.de; wir löschen deine Bewertung dann.
+          per E-Mail an info@loefflersoul.de; wir löschen deine Bewertung und deine
+          Fotos dann.
           Bewertungen, die wir nicht veröffentlichen, löschen wir nach der Prüfung.
         </p>
         <p className="mt-3">

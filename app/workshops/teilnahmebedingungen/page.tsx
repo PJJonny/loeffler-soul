@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import LegalShell from "@/components/LegalShell";
 import {
   ANFRAGE_EMAIL,
-  ECKDATEN,
+  BUCHBARE_WORKSHOPS,
   KONTAKT_WORKSHOP_LINK,
-  PREISE,
+  RUHETAG_TEXT,
   SICHERHEIT_TEXT,
+  SNACK,
   STORNO,
   ZAHLUNG_TEXT,
   euro,
@@ -40,7 +41,6 @@ function Abschnitt({ titel, children }: { titel: string; children: React.ReactNo
 const linkKlasse = "link-underline text-ink";
 
 export default function TeilnahmebedingungenPage() {
-  const [allein, zuZweit] = PREISE;
   // STORNO: [0–3] gelten für Teilnehmende, [4] für eine Absage durch Alina
   const stornoTeilnehmende = STORNO.slice(0, 4);
   const absageDurchMich = STORNO[4];
@@ -49,11 +49,12 @@ export default function TeilnahmebedingungenPage() {
     <LegalShell
       title="Teilnahmebedingungen für Workshops"
       zurueck={{ href: "/workshops", label: "Workshops" }}
-      stand="November 2026"
+      stand="Dezember 2026"
     >
       <p className="text-ink/70">
-        Diese Bedingungen gelten für meine Workshops, derzeit „Dein eigenes Portemonnaie von Hand nähen“.
-        Mit deiner Buchung erklärst du dich mit ihnen einverstanden.
+        Diese Bedingungen gelten für meine Workshops, derzeit{" "}
+        {BUCHBARE_WORKSHOPS.map((w) => `„${w.name}“`).join(", ")}. Mit deiner Buchung erklärst du dich mit
+        ihnen einverstanden.
       </p>
 
       <Abschnitt titel="1. Anbieterin">
@@ -67,15 +68,22 @@ export default function TeilnahmebedingungenPage() {
 
       <Abschnitt titel="2. Leistung">
         <p>
-          Workshop „Dein eigenes Portemonnaie von Hand nähen“ in meinem Atelier in Konstanz am Münsterplatz.
-          Dauer {ECKDATEN.dauer}, mit einer Pause nach Wunsch. Teilnehmen können eine oder zwei Personen – der
-          Termin gehört nur dir bzw. euch.
+          Workshops in meinem Atelier in Konstanz am Münsterplatz, {RUHETAG_TEXT.replace("Dienstag bis Sonntag", "dienstags bis sonntags")},
+          mit einer Pause nach Wunsch. Teilnehmen können eine oder zwei Personen – der Termin gehört nur dir
+          bzw. euch.
         </p>
+        <ul className="list-disc space-y-1 pl-5">
+          {BUCHBARE_WORKSHOPS.map((w) => (
+            <li key={w.slug}>
+              {w.name}: Dauer {w.dauer}
+            </li>
+          ))}
+        </ul>
         <p>
-          Im Preis enthalten sind meine Anleitung, Leder, Garn und die Nutzung des Werkzeugs sowie alkoholfreie
-          Getränke und vegetarische Snacks. Dein fertiges Portemonnaie nimmst du mit. Das Modell wählst du aus
-          den verfügbaren Schnittmustern (nur für Karten oder mit Münzfach), die Lederfarbe vor Ort aus den
-          verfügbaren Farben.
+          Im Preis enthalten sind meine Anleitung, das Material (beim Portemonnaie Leder und Garn), die Nutzung
+          des Werkzeugs sowie alkoholfreie Getränke. Was du fertigst, nimmst du mit. Beim Portemonnaie wählst du
+          das Modell aus den verfügbaren Schnittmustern (nur für Karten oder mit Münzfach), die Lederfarbe vor
+          Ort aus den verfügbaren Farben.
         </p>
         <p>
           Gruppenworkshops für mehr als zwei Personen biete ich{" "}
@@ -95,16 +103,25 @@ export default function TeilnahmebedingungenPage() {
       </Abschnitt>
 
       <Abschnitt titel="4. Preise und Zahlung">
-        <ul className="list-disc space-y-1 pl-5">
-          <li>
-            {allein.titel}: {euro(allein.proPerson)}
-          </li>
-          <li>
-            {zuZweit.titel}: {euro(zuZweit.proPerson)} pro Person (zusammen {euro(zuZweit.proPerson * zuZweit.personen)})
-          </li>
-        </ul>
+        {BUCHBARE_WORKSHOPS.map((w) => (
+          <div key={w.slug}>
+            <p>{w.name}:</p>
+            <ul className="list-disc space-y-1 pl-5">
+              {w.preise.map((p) => (
+                <li key={p.personen}>
+                  {p.titel}: {euro(p.proPerson)}
+                  {p.personen > 1 ? ` pro Person (zusammen ${euro(p.proPerson * p.personen)})` : ""}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
         <p>
-          Alle Preise sind Endpreise inklusive Material, Getränken und Snacks. Gemäß §&nbsp;19 UStG wird keine
+          {SNACK.titel} (optional, bei der Buchung wählbar): {euro(SNACK.proPerson)} pro Person, zu zweit{" "}
+          {euro(SNACK.proPerson * 2)}.
+        </p>
+        <p>
+          Alle Preise sind Endpreise inklusive Material und Getränken. Gemäß §&nbsp;19 UStG wird keine
           Umsatzsteuer berechnet.
         </p>
         <p>{ZAHLUNG_TEXT}</p>
@@ -135,9 +152,10 @@ export default function TeilnahmebedingungenPage() {
 
       <Abschnitt titel="8. Verpflegung">
         <p>
-          Es gibt alkoholfreie Getränke und vegetarische Snacks, zum Beispiel Brot mit Dips, Rohkost, Käse und
-          Oliven. Unverträglichkeiten oder vegane Ernährung berücksichtige ich bei den Snacks, wenn du sie bei der
-          Buchung angibst. Bei schweren Lebensmittelallergien sprich mich bitte vor dem Workshop an.
+          Alkoholfreie Getränke sind inklusive. Ein {SNACK.titel} ({SNACK.text.replace(/^Vegetarisch/, "vegetarisch")})
+          kannst du bei der Buchung gegen Aufpreis dazunehmen. Unverträglichkeiten oder vegane Ernährung
+          berücksichtige ich dabei, wenn du sie bei der Buchung angibst. Bei schweren Lebensmittelallergien
+          sprich mich bitte vor dem Workshop an.
         </p>
       </Abschnitt>
 

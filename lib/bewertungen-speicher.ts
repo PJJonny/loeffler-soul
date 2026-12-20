@@ -9,12 +9,14 @@
 
   Aufbau der Daten:
   - „bewertung:<id>“  eine Bewertung als JSON (inkl. vollständigem Namen)
+  - „bewertung:<id>:foto:<n>“  Foto n (0–2) als data:image/jpeg;base64,…
   - „bewertungen“     Liste aller IDs, sortiert nach Eingang
 
   Die Freigabe-Seite (/bewertungen/freigabe) ist mit dem Passwort aus der
-  Umgebungsvariable BEWERTUNGEN_PASSWORT geschützt.
+  Umgebungsvariable BEWERTUNGEN_PASSWORT (oder BEWERTUNG_PASSWORT) geschützt.
 */
-import { ANONYM, vorname, type Bewertung } from "./bewertungen";
+import { ANONYM, WORKSHOP_NAME, fotoAdresse, vorname, type Bewertung } from "./bewertungen";
+import { workshopNach } from "./workshop";
 
 export type Status = "neu" | "frei";
 
@@ -25,6 +27,12 @@ export type GespeicherteBewertung = {
   text: string;
   name: string; // vollständig – sieht nur Alina
   anonym: boolean;
+  /** slug des Workshops (lib/workshop.ts) – fehlt bei älteren Bewertungen (= Portemonnaie) */
+  workshop?: string;
+  /** Anzahl angehängter Fotos */
+  fotos?: number;
+  /** Pro Foto: mit veröffentlichen? (Alinas Entscheidung, anfangs nein) */
+  fotosFrei?: boolean[];
   status: Status;
   erstellt: string; // ISO-Zeitpunkt, zugleich Zeitpunkt der Einwilligung
   freigegeben?: string;
@@ -32,10 +40,26 @@ export type GespeicherteBewertung = {
 
 const LISTE = "bewertungen";
 const schluessel = (id: string) => `bewertung:${id}`;
+const fotoSchluessel = (id: string, n: number) => `bewertung:${id}:foto:${n}`;
+
+/**
+  Sucht eine Umgebungsvariable – auch mit Vorsilbe, die Vercel beim Verbinden
+  der Datenbank davorsetzen kann (z. B. WORKSHOP_KV_REST_API_URL).
+*/
+function umgebung(...endungen: string[]) {
+  for (const endung of endungen) {
+    if (process.env[endung]) return process.env[endung];
+    const name = Object.keys(process.env)
+      .sort()
+      .find((k) => k.endsWith("_" + endung) && process.env[k]);
+    if (name) return process.env[name];
+  }
+  return undefined;
+}
 
 function zugang() {
-  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+  const url = umgebung("KV_REST_API_URL", "UPSTASH_REDIS_REST_URL");
+  const token = umgebung("KV_REST_API_TOKEN", "UPSTASH_REDIS_REST_TOKEN");
   if (!url || !token) {
     throw new Error("Datenbank nicht eingerichtet: KV_REST_API_URL und KV_REST_API_TOKEN fehlen");
   }
@@ -90,6 +114,10 @@ export function oeffentlich(b: GespeicherteBewertung): Bewertung {
     text: b.text,
     name: b.anonym ? ANONYM : vorname(b.name) || ANONYM,
     datum: b.erstellt,
+    workshop: workshopNach(b.workshop ?? "portemonnaie")?.name ?? WORKSHOP_NAME,
+    fotos: Array.from({ length: b.fotos ?? 0 }, (_, n) => n)
+      .filter((n) => b.fotosFrei?.[n] === true)
+      .map((n) => fotoAdresse(b.id, n)),
   };
 }
 
@@ -105,14 +133,27 @@ function neueId() {
     : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-/** Neue Bewertung speichern – sie wartet auf Freigabe */
-export async function speichere(daten: { sterne: number; text: string; name: string; anonym: boolean }) {
+/** Neue Bewertung speichern – sie wartet auf Freigabe. Fotos (data-URLs) einzeln, damit keine Anfrage zu groß wird. */
+export async function speichere(daten: {
+  sterne: number;
+  text: string;
+  name: string;
+  anonym: boolean;
+  workshop: string;
+  fotos: string[];
+}) {
+  const { fotos, ...rest } = daten;
   const eintrag: GespeicherteBewertung = {
     id: neueId(),
-    ...daten,
+    ...rest,
+    fotos: fotos.length,
+    fotosFrei: fotos.map(() => false),
     status: "neu",
     erstellt: new Date().toISOString(),
   };
+  for (let n = 0; n < fotos.length; n++) {
+    await befehle([["SET", fotoSchluessel(eintrag.id, n), fotos[n]]]);
+  }
   await befehle([
     ["SET", schluessel(eintrag.id), JSON.stringify(eintrag)],
     ["ZADD", LISTE, Date.now(), eintrag.id],
@@ -132,17 +173,45 @@ export async function setzeStatus(id: string, status: Status) {
   return true;
 }
 
-/** Endgültig löschen (z. B. Spam oder widerrufene Einwilligung) */
+/** Eine Bewertung lesen */
+export async function bewertung(id: string) {
+  const [wert] = await befehle([["GET", schluessel(id)]]);
+  return lies(wert);
+}
+
+/** Ein Foto lesen (data-URL) – oder null */
+export async function foto(id: string, n: number): Promise<string | null> {
+  const [wert] = await befehle([["GET", fotoSchluessel(id, n)]]);
+  return typeof wert === "string" && wert.startsWith("data:image/") ? wert : null;
+}
+
+/** Foto n mit veröffentlichen – ja oder nein */
+export async function setzeFotoFrei(id: string, n: number, frei: boolean) {
+  const b = await bewertung(id);
+  if (!b || !Number.isInteger(n) || n < 0 || n >= (b.fotos ?? 0)) return false;
+  const liste = Array.from({ length: b.fotos ?? 0 }, (_, i) => b.fotosFrei?.[i] === true);
+  liste[n] = frei;
+  b.fotosFrei = liste;
+  await befehle([["SET", schluessel(id), JSON.stringify(b)]]);
+  return true;
+}
+
+/** Endgültig löschen (z. B. Spam oder widerrufene Einwilligung) – samt Fotos */
 export async function loesche(id: string) {
   await befehle([
-    ["DEL", schluessel(id)],
+    ["DEL", schluessel(id), fotoSchluessel(id, 0), fotoSchluessel(id, 1), fotoSchluessel(id, 2)],
     ["ZREM", LISTE, id],
   ]);
 }
 
+/** Passwort der Freigabe-Seite (BEWERTUNGEN_PASSWORT oder BEWERTUNG_PASSWORT) */
+export function passwort() {
+  return process.env.BEWERTUNGEN_PASSWORT || process.env.BEWERTUNG_PASSWORT || "";
+}
+
 /** Passwort der Freigabe-Seite prüfen (Vergleich in gleicher Zeit) */
 export function passwortRichtig(eingabe: unknown) {
-  const soll = process.env.BEWERTUNGEN_PASSWORT || "";
+  const soll = passwort();
   if (!soll || typeof eingabe !== "string") return false;
   let unterschied = soll.length ^ eingabe.length;
   for (let i = 0; i < Math.max(soll.length, eingabe.length); i++) {

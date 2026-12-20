@@ -3,17 +3,28 @@
   ------------------------------------------------------------------------
   Wird von den Schnittstellen in app/api/workshop/… benutzt:
   - freieTermine(): freie Startzeiten aus cal.com (öffentlich, ohne Schlüssel)
-  - belegteTage(): Tage, an denen schon ein Workshop gebucht oder angefragt
-    ist – nur mit API-Schlüssel (Umgebungsvariable CAL_API_KEY), damit pro
-    Tag wirklich nur ein Workshop stattfindet, auch solange eine Anfrage
-    noch nicht bestätigt ist. Ohne Schlüssel sperrt cal.com „nur“ die
-    gleiche Uhrzeit.
+  - gebuchteTermine() + passtZuBuchungen(): schon gebuchte oder angefragte
+    Workshops – nur mit API-Schlüssel (Umgebungsvariable CAL_API_KEY). Regel:
+    ein Workshop pro Tag; nur Accessoire-Workshops dürfen samstags und
+    sonntags zweimal stattfinden, mit mindestens 1 Stunde Pause dazwischen
+    (lib/workshop.ts → maxAmWochenende, PAUSE_MINUTEN). Ohne Schlüssel
+    sperrt cal.com „nur“ Zeiten, die sich überschneiden.
   - bucheTermin(): trägt die Anfrage in cal.com ein. cal.com prüft dabei
     selbst noch einmal, ob der Termin frei ist – doppelt geht nicht.
 
   Dokumentation: https://cal.com/docs/api-reference/v2
 */
-import { CAL_BENUTZER, CAL_TERMINTYP, STARTZEITEN, VORLAUF_TAGE, ZEITZONE } from "./workshop";
+import {
+  ALLE_TERMINTYPEN,
+  PAUSE_MINUTEN,
+  VORLAUF_TAGE,
+  WORKSHOPS,
+  ZEITZONE,
+  calDaten,
+  istRuhetag,
+  istWochenende,
+  type WorkshopArt,
+} from "./workshop";
 
 const API = "https://api.cal.com/v2";
 
@@ -47,12 +58,13 @@ export function plusTage(datum: string, n: number) {
 }
 
 /**
- * Sicherheitsnetz: nur Termine, die zur Website passen – Startzeit aus
- * STARTZEITEN und frühestens VORLAUF_TAGE Tage im Voraus. So stimmen die
- * Texte der Website auch dann, wenn in cal.com etwas anders eingestellt ist.
+ * Sicherheitsnetz: nur Termine, die zur Website passen – Startzeit aus den
+ * Startzeiten des Workshops, kein Ruhetag (montags) und frühestens
+ * VORLAUF_TAGE Tage im Voraus. So stimmen die Texte der Website auch dann,
+ * wenn in cal.com etwas anders eingestellt ist.
  */
-export function passtZurWebsite(datum: string, zeit: string, heute = ortszeit(new Date()).datum) {
-  return datum >= plusTage(heute, VORLAUF_TAGE) && STARTZEITEN.includes(zeit);
+export function passtZurWebsite(w: WorkshopArt, datum: string, zeit: string, heute = ortszeit(new Date()).datum) {
+  return datum >= plusTage(heute, VORLAUF_TAGE) && !istRuhetag(datum) && w.startzeiten.includes(zeit);
 }
 
 async function holeJson(url: string, init: RequestInit = {}) {
@@ -87,10 +99,11 @@ function startzeiten(json: any): string[] {
 }
 
 /** Freie Startzeiten von Tag `von` bis Tag `bis` (je "JJJJ-MM-TT", einschließlich) */
-export async function freieTermine(von: string, bis: string): Promise<FreieTage> {
+export async function freieTermine(w: WorkshopArt, von: string, bis: string): Promise<FreieTage> {
+  const { benutzer, termintyp } = calDaten(w);
   const q = new URLSearchParams({
-    eventTypeSlug: CAL_TERMINTYP,
-    username: CAL_BENUTZER,
+    eventTypeSlug: termintyp,
+    username: benutzer,
     start: von,
     end: bis,
     timeZone: ZEITZONE,
@@ -99,7 +112,7 @@ export async function freieTermine(von: string, bis: string): Promise<FreieTage>
   if (!r.ok) {
     // Ausweichweg: ältere Fassung derselben Schnittstelle
     const alt =
-      `eventTypeSlug=${encodeURIComponent(CAL_TERMINTYP)}&usernameList[]=${encodeURIComponent(CAL_BENUTZER)}` +
+      `eventTypeSlug=${encodeURIComponent(termintyp)}&usernameList[]=${encodeURIComponent(benutzer)}` +
       `&startTime=${von}T00:00:00Z&endTime=${bis}T23:59:59Z&timeZone=${encodeURIComponent(ZEITZONE)}`;
     const r2 = await holeJson(`${API}/slots/available?${alt}`);
     if (!r2.ok) throw new Error(`cal.com Termine: ${r.status} ${r.text.slice(0, 200)} | ${r2.status} ${r2.text.slice(0, 200)}`);
@@ -112,7 +125,7 @@ export async function freieTermine(von: string, bis: string): Promise<FreieTage>
     const d = new Date(iso);
     if (d.getTime() <= jetzt) continue;
     const { datum, zeit } = ortszeit(d);
-    if (datum < von || datum > bis || !passtZurWebsite(datum, zeit)) continue;
+    if (datum < von || datum > bis || !passtZurWebsite(w, datum, zeit)) continue;
     const slots = (tage[datum] = tage[datum] || []);
     if (!slots.some((s) => s.zeit === zeit)) slots.push({ zeit, start: d.toISOString() });
   }
@@ -120,12 +133,15 @@ export async function freieTermine(von: string, bis: string): Promise<FreieTage>
   return tage;
 }
 
+/** Ein schon gebuchter oder angefragter Workshop */
+export type Gebucht = { start: number; ende: number; slug: string };
+
 /**
- * Tage mit schon gebuchtem oder angefragtem Workshop (nur mit CAL_API_KEY).
- * Ohne Schlüssel: leere Liste.
+ * Gebuchte oder angefragte Workshops je Tag – egal welcher Art (nur mit
+ * CAL_API_KEY). Ohne Schlüssel: leere Liste.
  */
-export async function belegteTage(von: string, bis: string): Promise<Set<string>> {
-  const tage = new Set<string>();
+export async function gebuchteTermine(von: string, bis: string): Promise<Map<string, Gebucht[]>> {
+  const tage = new Map<string, Gebucht[]>();
   const schluessel = process.env.CAL_API_KEY;
   if (!schluessel) return tage;
 
@@ -146,11 +162,20 @@ export async function belegteTage(von: string, bis: string): Promise<Set<string>
     for (const b of liste) {
       const status = String(b?.status ?? "").toLowerCase();
       if (status !== "accepted" && status !== "pending") continue;
-      const slug = b?.eventType?.slug;
-      if (slug && slug !== CAL_TERMINTYP) continue;
-      if (typeof b?.start === "string" && !Number.isNaN(Date.parse(b.start))) {
-        tage.add(ortszeit(new Date(b.start)).datum);
-      }
+      const slug = typeof b?.eventType?.slug === "string" ? b.eventType.slug : "";
+      if (slug && !ALLE_TERMINTYPEN.includes(slug)) continue;
+      if (typeof b?.start !== "string" || Number.isNaN(Date.parse(b.start))) continue;
+      const start = Date.parse(b.start);
+      const art = WORKSHOPS.find((w) => w.calLink && calDaten(w).termintyp === slug);
+      const ende =
+        typeof b?.end === "string" && !Number.isNaN(Date.parse(b.end))
+          ? Date.parse(b.end)
+          : start + (art?.minuten ?? 300) * 60_000;
+      const datum = ortszeit(new Date(start)).datum;
+      const eintraege = tage.get(datum) ?? [];
+      // Unbekannte Art (kein slug) zählt wie ein ganzer Workshop-Tag
+      eintraege.push({ start, ende, slug: art ? art.slug : "" });
+      tage.set(datum, eintraege);
     }
     const p = r.json?.pagination;
     if (p?.hasMore && typeof p?.nextCursor === "string" && p.nextCursor) cursor = p.nextCursor;
@@ -159,21 +184,39 @@ export async function belegteTage(von: string, bis: string): Promise<Set<string>
   return tage;
 }
 
+/**
+ * Darf ein Workshop `w` am Tag `datum` um `startIso` stattfinden, wenn dort
+ * schon `gebucht` ist? Ein Workshop pro Tag – außer Workshops mit
+ * maxAmWochenende > 1 (Accessoires) am Samstag/Sonntag: dann bis zu so
+ * vielen Terminen dieser Art, mit mindestens PAUSE_MINUTEN Pause dazwischen.
+ */
+export function passtZuBuchungen(w: WorkshopArt, datum: string, startIso: string, gebucht: Gebucht[] = []) {
+  if (gebucht.length === 0) return true;
+  if (!istWochenende(datum) || w.maxAmWochenende < 2) return false;
+  if (gebucht.some((g) => g.slug !== w.slug)) return false;
+  if (gebucht.length >= w.maxAmWochenende) return false;
+  const start = Date.parse(startIso);
+  const ende = start + w.minuten * 60_000;
+  const pause = PAUSE_MINUTEN * 60_000;
+  return gebucht.every((g) => start >= g.ende + pause || ende + pause <= g.start);
+}
+
 export type BuchungsErgebnis =
   | { ok: true; status: string }
   | { ok: false; vergeben: boolean; meldung: string };
 
 /** Trägt die Anfrage in cal.com ein (mit „Bestätigung erforderlich“ bleibt sie offen, bis Alina annimmt) */
-export async function bucheTermin(b: {
+export async function bucheTermin(w: WorkshopArt, b: {
   start: string;
   name: string;
   email: string;
   notizen: string;
 }): Promise<BuchungsErgebnis> {
+  const { benutzer, termintyp } = calDaten(w);
   const daten = JSON.stringify({
     start: b.start,
-    eventTypeSlug: CAL_TERMINTYP,
-    username: CAL_BENUTZER,
+    eventTypeSlug: termintyp,
+    username: benutzer,
     attendee: { name: b.name, email: b.email, timeZone: ZEITZONE, language: "de" },
     bookingFieldsResponses: { notes: b.notizen },
   });

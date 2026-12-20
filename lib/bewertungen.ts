@@ -7,8 +7,11 @@
   wird erst nach Alinas Freigabe – mit Vornamen oder anonym, je nach Wahl.
   Den vollständigen Namen sieht nur Alina.
 
-  Angezeigt werden die Bewertungen auf der Workshop-Seite im Stil der
-  Shop-Bewertungen (judge.me): Karten mit Text, Sternen, Name und Workshop.
+  Optional hängen Teilnehmende bis zu 3 Fotos an; Alina entscheidet bei der
+  Freigabe für jedes Foto einzeln, ob es mit veröffentlicht wird.
+
+  Angezeigt werden alle Bewertungen auf der Übersicht /workshops im Stil der
+  Shop-Bewertungen (judge.me): Karten mit Text, Fotos, Sternen, Name und Workshop.
 */
 
 /** Eine veröffentlichte Bewertung, so wie die Website sie zeigt */
@@ -18,6 +21,8 @@ export type Bewertung = {
   text: string;
   name: string; // Vorname oder „Anonym“ – nie der vollständige Name
   datum: string; // ISO-Datum der Bewertung
+  workshop: string; // Name des Workshops, z. B. „Portemonnaie-Workshop“
+  fotos: string[]; // Adressen der freigegebenen Fotos (0–3)
 };
 
 /** Adresse des Formulars (Ziel von Link und QR-Code) */
@@ -29,8 +34,19 @@ export const BEWERTUNGEN_API = "/api/bewertungen";
 /** So erscheinen anonyme Bewertungen */
 export const ANONYM = "Anonym";
 
-/** Unterzeile auf jeder Karte (im Shop steht hier der Produktname) */
+/** Unterzeile auf jeder Karte, wenn bei einer Bewertung kein Workshop gespeichert ist (ältere Bewertungen) */
 export const WORKSHOP_NAME = "Portemonnaie-Workshop";
+
+/** Fotos: höchstens 3 pro Bewertung, im Browser verkleinert (längste Seite FOTO_PIXEL, JPEG) */
+export const FOTOS_MAX = 3;
+export const FOTO_PIXEL = 1600;
+/** Obergrenze je Foto als Text (data:image/jpeg;base64,…) – entspricht gut 600 KB */
+export const FOTO_ZEICHEN_MAX = 850_000;
+
+/** Adresse eines freigegebenen Fotos */
+export function fotoAdresse(id: string, n: number) {
+  return `/api/bewertungen/foto?id=${encodeURIComponent(id)}&n=${n}`;
+}
 
 /** Beschriftung der Sterne (1 bis 5) – wie im Shop-Formular */
 export const STERNE_TEXTE = ["Schlecht", "Nicht so gut", "Okay", "Gut", "Großartig"];

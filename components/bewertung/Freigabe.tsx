@@ -3,13 +3,16 @@
 import { useEffect, useState } from "react";
 import Sterne from "./Sterne";
 import { WORKSHOP_NAME } from "@/lib/bewertungen";
+import { workshopNach } from "@/lib/workshop";
 
 /*
   FREIGABE (/bewertungen/freigabe) – nur für Alina
   ------------------------------------------------
   Anmelden mit dem Passwort aus BEWERTUNGEN_PASSWORT (Vercel). Danach:
   neue Bewertungen freigeben oder löschen, veröffentlichte zurückziehen
-  oder löschen. Das Passwort bleibt nur in diesem Browser-Tab gespeichert.
+  oder löschen. Angehängte Fotos erscheinen als Vorschau; für jedes Foto
+  einzeln entscheidet Alina, ob es mit veröffentlicht wird (anfangs nein).
+  Das Passwort bleibt nur in diesem Browser-Tab gespeichert.
 */
 
 const API = "/api/bewertungen/admin";
@@ -21,6 +24,9 @@ type Eintrag = {
   text: string;
   name: string;
   anonym: boolean;
+  workshop?: string;
+  fotos?: number;
+  fotosFrei?: boolean[];
   status: "neu" | "frei";
   erstellt: string;
   anzeigename: string;
@@ -49,14 +55,14 @@ export default function Freigabe() {
   const [meldung, setMeldung] = useState("");
   const [loeschFrage, setLoeschFrage] = useState("");
 
-  async function anfrage(aktion: string, id?: string, pw = passwort) {
+  async function anfrage(aktion: string, id?: string, pw = passwort, extra: Record<string, unknown> = {}) {
     setLaeuft(true);
     setMeldung("");
     try {
       const res = await fetch(API, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ passwort: pw, aktion, id }),
+        body: JSON.stringify({ passwort: pw, aktion, id, ...extra }),
       });
       const j: { ok?: boolean; grund?: string; bewertungen?: Eintrag[] } | null = await res.json().catch(() => null);
       if (res.ok && j?.ok) {
@@ -155,8 +161,38 @@ export default function Freigabe() {
       </div>
       <p className="mt-4 whitespace-pre-line text-[0.98rem] leading-relaxed text-ink/90">{b.text}</p>
       <p className="mt-4 text-[0.85rem] text-stone">
-        <span className="font-semibold text-ink">{b.name}</span> · erscheint als „{b.anzeigename}“ · {WORKSHOP_NAME}
+        <span className="font-semibold text-ink">{b.name}</span> · erscheint als „{b.anzeigename}“ ·{" "}
+        {workshopNach(b.workshop ?? "portemonnaie")?.name ?? WORKSHOP_NAME}
       </p>
+      {b.fotos ? (
+        <div className="mt-5 border-t border-line pt-4">
+          <p className="text-[0.68rem] uppercase tracking-eyebrow text-stone">
+            {b.fotos === 1 ? "1 Foto" : `${b.fotos} Fotos`} – mit veröffentlichen?
+          </p>
+          <ul className="mt-3 flex flex-wrap gap-4">
+            {Array.from({ length: b.fotos }, (_, n) => (
+              <li key={n} className="w-[8.5rem]">
+                <FotoVorschau id={b.id} n={n} passwort={passwort} />
+                <label className="mt-2 flex cursor-pointer items-center gap-2 text-[0.85rem] text-ink">
+                  <input
+                    type="checkbox"
+                    checked={b.fotosFrei?.[n] === true}
+                    disabled={laeuft}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                      anfrage("foto-frei", b.id, passwort, { n, frei: e.target.checked })
+                    }
+                    className="h-4 w-4 accent-[#211c17]"
+                  />
+                  Veröffentlichen
+                </label>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-[0.78rem] leading-relaxed text-stone">
+            Fotos erscheinen nur, wenn die Bewertung freigegeben ist und das Häkchen gesetzt ist.
+          </p>
+        </div>
+      ) : null}
       <div className="mt-5 flex flex-wrap items-center gap-3">
         {loeschFrage === b.id ? (
           <>
@@ -234,5 +270,60 @@ export default function Freigabe() {
         <p className="mt-4 text-[0.9rem] text-stone">Noch keine veröffentlicht.</p>
       )}
     </div>
+  );
+}
+
+/** Lädt ein Foto mit dem Passwort (nicht veröffentlichte Fotos sind sonst nicht abrufbar); Tipp öffnet es groß */
+function FotoVorschau({ id, n, passwort }: { id: string; n: number; passwort: string }) {
+  const [src, setSrc] = useState("");
+  const [fehler, setFehler] = useState(false);
+  useEffect(() => {
+    let aktiv = true;
+    fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ passwort, aktion: "foto", id, n }),
+    })
+      .then((r) => r.json())
+      .then((j: { ok?: boolean; foto?: string }) => {
+        if (!aktiv) return;
+        if (j?.ok && j.foto) setSrc(j.foto);
+        else setFehler(true);
+      })
+      .catch(() => aktiv && setFehler(true));
+    return () => {
+      aktiv = false;
+    };
+  }, [id, n, passwort]);
+
+  const oeffnen = () => {
+    const fenster = window.open("", "_blank");
+    if (fenster) {
+      fenster.document.title = `Foto ${n + 1}`;
+      fenster.document.body.style.cssText = "margin:0;background:#211c17;display:flex;align-items:center;justify-content:center;min-height:100vh";
+      const bild = fenster.document.createElement("img");
+      bild.src = src;
+      bild.style.cssText = "max-width:100%;max-height:100vh";
+      fenster.document.body.appendChild(bild);
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={oeffnen}
+      disabled={!src}
+      aria-label={`Foto ${n + 1} groß ansehen`}
+      className="block aspect-square w-full overflow-hidden rounded-[6px] bg-sand"
+    >
+      {src ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={src} alt={`Foto ${n + 1}`} className="h-full w-full object-cover" />
+      ) : (
+        <span className="flex h-full items-center justify-center text-[0.75rem] text-stone">
+          {fehler ? "Nicht ladbar" : "Lädt …"}
+        </span>
+      )}
+    </button>
   );
 }

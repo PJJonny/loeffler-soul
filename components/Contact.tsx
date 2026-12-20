@@ -16,11 +16,14 @@ import { INSTAGRAM_HANDLE, INSTAGRAM_URL, SHOP_LINKS } from "@/lib/shop";
 
 /** Anliegen für Workshops – wird über /?anliegen=workshop#kontakt vorausgewählt */
 const WORKSHOP_ANLIEGEN = "Workshop / Gruppenanfrage";
+/** Für Workshops, die noch nicht buchbar sind – /?anliegen=vormerken#kontakt */
+const VORMERKEN_ANLIEGEN = "Accessoire-Workshop: vormerken";
 
 const INTERESSEN = [
   "Sonderanfertigung",
   "Frage zu einer Tasche",
   WORKSHOP_ANLIEGEN,
+  VORMERKEN_ANLIEGEN,
   "Presse / Kooperation",
   "Feedback zu neuen Entwürfen",
   "Sonstiges",
@@ -38,6 +41,7 @@ export default function Contact() {
   useEffect(() => {
     const wunsch = new URLSearchParams(window.location.search).get("anliegen");
     if (wunsch === "workshop") setAnliegen(WORKSHOP_ANLIEGEN);
+    if (wunsch === "vormerken") setAnliegen(VORMERKEN_ANLIEGEN);
   }, []);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -225,7 +229,9 @@ export default function Contact() {
                   placeholder={
                     anliegen === WORKSHOP_ANLIEGEN
                       ? "z. B. wie viele ihr seid, Wunschtermine und deine Fragen zum Workshop"
-                      : "Worum geht es?"
+                      : anliegen === VORMERKEN_ANLIEGEN
+                        ? "z. B. welches Accessoire dich interessiert und ob du allein oder zu zweit kommen möchtest"
+                        : "Worum geht es?"
                   }
                 />
               </div>
