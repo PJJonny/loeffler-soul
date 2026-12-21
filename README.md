@@ -236,6 +236,22 @@ entstehen in `lib/shop.ts` (`SHOP_LINKS`).
 
 ---
 
+### Schutz gegen Kopien der Website
+
+Unter `loefflersoul.live` lief eine fremde Live-Kopie der Website (sie ersetzt
+`loefflersoul.de` überall durch ihre eigene Adresse, auch E-Mail und
+Shop-Links). Dagegen schützen `middleware.ts` und `lib/schutz.ts`:
+
+- Abrufe über Cloudflare bekommen nur eine Hinweisseite mit dem Link zu
+  www.loefflersoul.de; Aufrufe unter fremder Adresse werden dorthin umgeleitet.
+- Wird die Seite trotzdem unter fremder Adresse angezeigt, leitet sie im
+  Browser sofort auf www.loefflersoul.de um.
+
+**Wichtig:** Die Domain läuft direkt über Vercel. Würde sie einmal über
+Cloudflare geleitet, muss die Cloudflare-Prüfung in `middleware.ts` raus.
+Kommt eine weitere eigene Domain dazu, in `lib/schutz.ts` bei
+`ERLAUBTE_HOSTS` eintragen (sonst wird sie auf www.loefflersoul.de umgeleitet).
+
 ## 7. Workshops & cal.com
 
 **`/workshops`** ist die Übersicht: allgemeine Infos (Einstieg, „So läuft ein

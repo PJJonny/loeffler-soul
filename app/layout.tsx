@@ -11,6 +11,7 @@ import {
   SITE_URL,
   STRUCTURED_DATA,
 } from "@/lib/site";
+import { KOPIE_UMLEITEN } from "@/lib/schutz";
 
 // Display-Schrift: Playfair Display – elegante Editorial-Serife mit
 // senkrechter Achse (wirkt aufrecht/gerade), passt zum Logo-Schriftzug.
@@ -105,6 +106,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="de" className={`${display.variable} ${body.variable}`}>
+      <head>
+        {/* Schutz gegen Kopien unter fremder Adresse (lib/schutz.ts) – läuft vor allem anderen */}
+        <script dangerouslySetInnerHTML={{ __html: KOPIE_UMLEITEN }} />
+      </head>
       <body className="font-sans antialiased overflow-x-hidden">
         {/* Ohne JavaScript: eingeblendete Inhalte sofort sichtbar */}
         <noscript
