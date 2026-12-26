@@ -67,7 +67,7 @@ function zugang() {
 }
 
 /** Schickt mehrere Redis-Befehle auf einmal (Upstash-REST-Schnittstelle) */
-async function befehle(liste: (string | number)[][]): Promise<unknown[]> {
+export async function befehle(liste: (string | number)[][]): Promise<unknown[]> {
   const { url, token } = zugang();
   const res = await fetch(`${url}/pipeline`, {
     method: "POST",

@@ -48,7 +48,6 @@ export function AccessoireEinstieg() {
   const fakten = [
     W.dauer,
     "Allein oder zu zweit",
-    "Mehrere Stücke möglich",
     "Eigene Ideen willkommen",
     "Material inklusive",
     "Keine Vorkenntnisse nötig",
@@ -79,10 +78,10 @@ export function AccessoireEinstieg() {
           </Reveal>
           <Reveal delay={200}>
             <p className="mt-7 max-w-prose text-base leading-relaxed text-stone sm:text-lg">
-              In rund zwei Stunden machst du aus Leder kleine Dinge für jeden Tag – einen Schlüsselanhänger, ein
-              Täschchen, einen Kartenhalter oder was dir gefällt. Ich bin Alina, Gründerin von LOEFFLER SOUL, und
-              zeige dir in meinem Atelier am Münsterplatz jeden Schritt – allein oder zu zweit, ganz ohne
-              Vorkenntnisse.
+              In rund zwei Stunden machst du aus Leder kleine Dinge für jeden Tag, zum Beispiel einen
+              Schlüsselanhänger, ein Täschchen oder einen Kartenhalter. Ich bin Alina, Gründerin von LOEFFLER SOUL,
+              und zeige dir in meinem Atelier am Münsterplatz jeden Schritt. Du kannst allein oder zu zweit kommen
+              und brauchst keine Vorkenntnisse.
             </p>
           </Reveal>
           <Reveal delay={260}>
@@ -147,6 +146,13 @@ export function AccessoireEinstieg() {
 
 /* ---------------------------- Was du machen kannst ---------------------------- */
 
+/** Achte Kachel: eigene Idee (führt zum Kasten „Eigene Idee?“) */
+const IDEE_KACHEL: AccessoireArt = {
+  id: "idee",
+  titel: "Deine eigene Idee",
+  text: "Bring sie mit oder schick sie mir vorab.",
+};
+
 function Kachel({ art }: { art: AccessoireArt }) {
   return (
     <figure className="h-full">
@@ -156,7 +162,7 @@ function Kachel({ art }: { art: AccessoireArt }) {
         ) : (
           <>
             <Skizze id={art.id} className="absolute inset-0 h-full w-full p-[12%]" />
-            <FotoFolgt />
+            {art.id === "idee" ? null : <FotoFolgt />}
           </>
         )}
       </div>
@@ -178,24 +184,29 @@ export function AccessoireAuswahl() {
               <span className="h-px w-8 bg-cognac" />
               Was du machen kannst
             </p>
-            <h2 className={h2}>Klein, für jeden Tag – und ganz deins.</h2>
+            <h2 className={h2}>Kleine Dinge für jeden Tag, ganz nach deinem Geschmack.</h2>
           </Reveal>
           <Reveal delay={100}>
             <p className="max-w-prose text-base leading-relaxed text-stone sm:text-lg">
               Du suchst dir aus, was du machen möchtest. Je nach Stück nähst du von Hand oder setzt Nieten und
-              Druckknöpfe. Wie viele Stücke es werden, hängt davon ab, was du dir aussuchst und wie schnell du
-              vorankommst – viele schaffen in zwei Stunden mehr als eins.
+              Druckknöpfe. Du arbeitest in deinem eigenen Tempo, und wenn am Ende noch Zeit ist, kannst du gern ein
+              zweites Stück anfangen.
             </p>
           </Reveal>
         </div>
 
         <Reveal delay={120}>
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-3 lg:gap-x-8">
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4 lg:gap-x-8">
             {ACCESSOIRE_ARTEN.map((a) => (
               <li key={a.id}>
                 <Kachel art={a} />
               </li>
             ))}
+            <li>
+              <a href="#ideen" className="group block">
+                <Kachel art={IDEE_KACHEL} />
+              </a>
+            </li>
           </ul>
         </Reveal>
 
@@ -208,14 +219,13 @@ export function AccessoireAuswahl() {
             </div>
             <div className="text-[0.98rem] leading-relaxed text-ink/80">
               <p>
-                Hast du etwas Bestimmtes im Kopf, das hier nicht steht? Bring deine Idee gern mit zum Workshop. Wenn
-                es etwas Konkretes sein soll, schick sie mir am besten vorab – bei der Buchung im Feld „Eigene Idee“
-                oder per E-Mail an{" "}
+                Hast du etwas Bestimmtes im Kopf, das hier nicht dabei ist? Dann bring deine Idee gern mit. Soll es
+                etwas Konkretes sein, schick sie mir am besten vorab. Das geht bei der Buchung im Feld „Eigene Idee“,
+                gern mit Foto, Skizze oder PDF, oder per E-Mail an{" "}
                 <a href={`mailto:${ANFRAGE_EMAIL}?subject=${encodeURIComponent("Idee für den Accessoire-Workshop")}`} className={linkKlasse}>
                   {ANFRAGE_EMAIL}
                 </a>
-                , gern mit Foto oder Skizze. Dann prüfe ich, ob sie sich im Workshop umsetzen lässt, und bereite alles
-                vor.
+                . Ich prüfe dann, ob sie sich im Workshop umsetzen lässt, und bereite alles vor.
               </p>
             </div>
           </div>
@@ -229,16 +239,16 @@ export function AccessoireAuswahl() {
 
 export const GUT_ZU_WISSEN_ACCESSOIRES: [string, string][] = [
   ["Dauer", W.dauer],
-  ["Personen", "Allein oder zu zweit – der Termin gehört nur dir bzw. euch. Gruppen auf Anfrage."],
-  ["Was du machst", "Kleine Accessoires nach Wahl – so viele, wie die Zeit erlaubt"],
-  ["Eigene Ideen", "Willkommen – schick sie mir am besten vorab, dann prüfe ich die Machbarkeit"],
-  ["Techniken", "Handnaht, Nieten und Druckknöpfe – je nach Stück"],
+  ["Personen", "Allein oder zu zweit. Der Termin gehört nur dir bzw. euch, Gruppen auf Anfrage."],
+  ["Was du machst", "Kleine Accessoires nach deiner Wahl"],
+  ["Eigene Ideen", "Willkommen! Schick sie mir am besten vorab, dann prüfe ich, ob sie machbar sind."],
+  ["Techniken", "Handnaht, Nieten und Druckknöpfe, je nach Stück"],
   ["Vorkenntnisse", "Keine nötig, ich zeige dir jeden Schritt"],
   ["Material", "Alle Materialien und das Werkzeug stelle ich"],
   ["Leder", "Verschiedene Leder zur Auswahl vor Ort, je nach Verfügbarkeit"],
   ["Startzeiten", `Start ${startzeitenText(W)}, jeweils zur vollen Stunde. Montags finden keine Workshops statt.`],
   ["Mindestalter", MINDESTALTER_TEXT],
-  ["Ort", `${ALLGEMEIN.ort} – die genaue Adresse kommt mit der Terminbestätigung`],
+  ["Ort", `${ALLGEMEIN.ort}. Die genaue Adresse bekommst du mit der Terminbestätigung.`],
 ];
 
 /* ---------------------------- Fragen ---------------------------- */
@@ -250,17 +260,18 @@ export const FRAGEN_ACCESSOIRES: Frage[] = [
   },
   {
     f: "Was kann ich im Workshop machen?",
-    a: "Kleine Accessoires wie Schlüssel- und Taschenanhänger, kleine Täschchen, Kartenhalter, Kabelsortierer, Lesezeichen oder Feuerzeugtaschen – und gern auch deine eigene Idee. Du machst so viele Stücke, wie die Zeit erlaubt.",
+    a: "Kleine Accessoires wie Schlüssel- und Taschenanhänger, kleine Täschchen, Kartenhalter, Brillenetuis, Kabelsortierer, Lesezeichen oder Feuerzeugtaschen. Gern setzen wir auch deine eigene Idee um, wenn sie sich im Workshop machen lässt.",
   },
   {
     f: "Kann ich eine eigene Idee umsetzen?",
     a: (
       <>
-        {IDEEN_TEXT} Schreib sie bei der Buchung ins Feld „Eigene Idee“ oder per E-Mail an{" "}
+        {IDEEN_TEXT} Schreib sie bei der Buchung ins Feld „Eigene Idee“ und häng gern ein Foto, eine Skizze
+        oder ein PDF an. Du kannst sie mir auch per E-Mail an{" "}
         <a href={`mailto:${ANFRAGE_EMAIL}`} className={linkKlasse}>
           {ANFRAGE_EMAIL}
-        </a>
-        , gern mit Foto oder Skizze.
+        </a>{" "}
+        schicken.
       </>
     ),
   },
@@ -272,8 +283,8 @@ export const FRAGEN_ACCESSOIRES: Frage[] = [
     f: "Mit wie vielen Personen kann ich kommen?",
     a: (
       <>
-        Allein oder zu zweit – mehr Platz ist in meinem Atelier leider nicht. Der Termin gehört dann nur dir
-        bzw. euch. Gruppenworkshops biete ich auf Anfrage in einem größeren Raum an – frag einfach über das{" "}
+        Allein oder zu zweit, denn mehr Platz ist in meinem Atelier leider nicht. Der Termin gehört dann nur dir
+        bzw. euch. Gruppenworkshops biete ich auf Anfrage in einem größeren Raum an. Frag einfach über das{" "}
         <a href={KONTAKT_WORKSHOP_LINK} className={linkKlasse}>
           Kontaktformular
         </a>{" "}
@@ -284,7 +295,7 @@ export const FRAGEN_ACCESSOIRES: Frage[] = [
   { f: "Ist mein Termin nach der Anfrage schon fest?", a: BESTAETIGUNG_TEXT },
   {
     f: "Kann ich mir das Leder aussuchen?",
-    a: "Ja – am Workshoptag wählst du vor Ort aus den Ledern, die gerade verfügbar sind.",
+    a: "Ja, am Workshoptag wählst du vor Ort aus den Ledern, die gerade verfügbar sind.",
   },
   {
     f: "Wie lange dauert der Workshop?",

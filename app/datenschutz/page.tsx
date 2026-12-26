@@ -123,6 +123,16 @@ export default function DatenschutzPage() {
               Workshop vorzubereiten, durchzuführen und abzurechnen.
             </p>
             <p className="mt-3">
+              Hängst du bei deiner eigenen Idee freiwillig Dateien an (Fotos, Skizzen
+              oder PDF, bis zu drei), speichern wir sie in unserer Datenbank bei
+              Upstash (siehe „Workshop-Bewertungen“). Fotos werden schon in deinem
+              Browser verkleinert, dabei fallen eingebettete Zusatzdaten wie der
+              Aufnahmeort weg. An cal.com geht nur ein Link zu jeder Datei, den nur
+              wir kennen. Wir nutzen die Dateien, um zu prüfen, ob sich deine Idee im
+              Workshop umsetzen lässt, und um ihn vorzubereiten. 30 Tage nach dem
+              Workshoptermin werden sie automatisch gelöscht.
+            </p>
+            <p className="mt-3">
               Rechtsgrundlage ist die Durchführung des Vertrags bzw. vorvertraglicher
               Maßnahmen (Art. 6 Abs. 1 lit. b DSGVO). cal.com verarbeitet die Daten in
               unserem Auftrag; der
@@ -224,7 +234,7 @@ export default function DatenschutzPage() {
           (Formularversand) und Google (E-Mail-Postfach über Gmail
           {CAL_LINK ? " sowie Google Kalender" : ""})
           {CAL_LINK ? ", für Workshop-Buchungen außerdem cal.com (Terminbuchung)" : ""}
-          {" "}und für Workshop-Bewertungen Upstash (Datenbank).
+          {" "}und für Workshop-Bewertungen sowie Dateien zu Workshop-Ideen Upstash (Datenbank).
           Diese verarbeiten Daten ganz oder teilweise in den USA. Soweit eine
           Übermittlung in die USA stattfindet, stützt sie sich auf das EU-U.S.
           Data Privacy Framework, auf Standardvertragsklauseln bzw. – beim

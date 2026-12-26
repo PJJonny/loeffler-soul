@@ -86,7 +86,7 @@ export const ACCESSOIRES: WorkshopArt = {
   name: "Accessoire-Workshop",
   titel: "Kleine Accessoires",
   status: "buchbar",
-  text: "Schlüsselanhänger, kleine Täschchen, Kartenhalter, Kabelsortierer, Lesezeichen und mehr – du machst so viele kleine Stücke, wie in zwei Stunden in deine Hände passen. Eigene Ideen sind willkommen.",
+  text: "Schlüsselanhänger, kleine Täschchen, Kartenhalter, Brillenetuis und mehr. Du suchst dir aus, was du machen möchtest, und gern auch nach deiner eigenen Idee.",
   dauer: "ca. 2 Stunden",
   stunden: "2 Stunden",
   dauerKurz: "ca. 2 Std.",
@@ -116,16 +116,17 @@ export type AccessoireArt = { id: string; titel: string; text: string; foto?: st
 
 export const ACCESSOIRE_ARTEN: AccessoireArt[] = [
   { id: "anhaenger", titel: "Schlüssel- und Taschenanhänger", text: "Für deinen Schlüsselbund oder als Schmuck an der Tasche." },
-  { id: "taeschchen", titel: "Kleine Täschchen", text: "Mit Druckknopf – für Kleingeld, Kopfhörer oder was sonst lose herumfliegt." },
+  { id: "taeschchen", titel: "Kleine Täschchen", text: "Mit Druckknopf, für Kleingeld, Kopfhörer oder was sonst lose herumfliegt." },
   { id: "kartenhalter", titel: "Kartenhalter", text: "Schmal und flach, für die Karten, die du wirklich brauchst." },
+  { id: "brillenetui", titel: "Brillenetuis", text: "Eine weiche Hülle, in der deine Brille gut aufgehoben ist." },
   { id: "kabel", titel: "Kabelsortierer", text: "Hält Ladekabel und Kopfhörer zusammen, mit Druckknopf." },
-  { id: "lesezeichen", titel: "Lesezeichen", text: "Als Ecke, die über die Seite rutscht – oder ganz klassisch." },
+  { id: "lesezeichen", titel: "Lesezeichen", text: "Als Ecke, die über die Seite rutscht, oder ganz klassisch." },
   { id: "feuerzeug", titel: "Feuerzeugtaschen", text: "Eine Hülle aus Leder, auf Wunsch mit Anhänger." },
 ];
 
 /** Eigene Ideen – erscheint auf der Seite, in den Fragen und beim Formularfeld */
 export const IDEEN_TEXT =
-  "Du hast eine eigene Idee? Bring sie gern mit – oder schick sie mir vorab, dann prüfe ich, ob sie sich im Workshop umsetzen lässt.";
+  "Du hast eine eigene Idee? Bring sie gern mit oder schick sie mir vorab. Dann prüfe ich, ob sie sich im Workshop umsetzen lässt.";
 
 /** Reihenfolge auf der Übersicht */
 export const WORKSHOPS: WorkshopArt[] = [PORTEMONNAIE, ACCESSOIRES];
@@ -206,7 +207,7 @@ export function startzeitenText(w: WorkshopArt) {
 
 /** Mindestalter für alle Workshops – es wird mit sehr scharfem Werkzeug gearbeitet */
 export const MINDESTALTER = 18;
-export const MINDESTALTER_TEXT = `Teilnahme ab ${MINDESTALTER} Jahren – du arbeitest mit sehr scharfem Werkzeug.`;
+export const MINDESTALTER_TEXT = `Teilnahme ab ${MINDESTALTER} Jahren, weil du mit sehr scharfem Werkzeug arbeitest.`;
 
 /** Ist dieser Tag ("JJJJ-MM-TT") ein Ruhetag? */
 export function istRuhetag(datum: string) {
@@ -242,7 +243,7 @@ export const ABLAUF_ALLGEMEIN: { n: string; titel: string; text: string }[] = [
   {
     n: "01",
     titel: "Ankommen und Einführung",
-    text: "Ich zeige dir Material, Werkzeug und die wichtigsten Handgriffe – und wie du sicher mit dem scharfen Werkzeug arbeitest.",
+    text: "Ich zeige dir Material, Werkzeug und die wichtigsten Handgriffe und wie du sicher mit dem scharfen Werkzeug arbeitest.",
   },
   {
     n: "02",
@@ -310,12 +311,12 @@ export const ABLAUF_ACCESSOIRES: { n: string; titel: string; text: string }[] = 
   {
     n: "01",
     titel: "Einführung",
-    text: "Ich zeige dir Material, Werkzeug und die wichtigsten Handgriffe – und wie du sicher mit dem scharfen Werkzeug arbeitest.",
+    text: "Ich zeige dir Material, Werkzeug und die wichtigsten Handgriffe und wie du sicher mit dem scharfen Werkzeug arbeitest.",
   },
   {
     n: "02",
     titel: "Aussuchen",
-    text: "Du entscheidest, was du machen möchtest – aus meinen Schnittmustern oder nach deiner eigenen Idee – und wählst dein Leder, je nach Verfügbarkeit.",
+    text: "Du entscheidest, was du machen möchtest, ob aus meinen Schnittmustern oder nach deiner eigenen Idee. Dazu wählst du dein Leder aus dem, was gerade da ist.",
   },
   {
     n: "03",
@@ -325,17 +326,17 @@ export const ABLAUF_ACCESSOIRES: { n: string; titel: string; text: string }[] = 
   {
     n: "04",
     titel: "Verbinden",
-    text: "Je nach Stück nähst du von Hand, setzt Nieten oder Druckknöpfe – mit meiner Anleitung, Schritt für Schritt.",
+    text: "Je nach Stück nähst du von Hand oder setzt Nieten und Druckknöpfe. Ich zeige dir jeden Handgriff.",
   },
   {
     n: "05",
     titel: "Feinschliff",
-    text: "Kanten glätten und versiegeln – und dein Stück ist fertig.",
+    text: "Zum Schluss glättest und versiegelst du die Kanten. Dann ist dein Stück fertig.",
   },
   {
     n: "06",
-    titel: "Und noch eins?",
-    text: "Ist noch Zeit, fängst du gleich das nächste an. Alles, was du machst, nimmst du direkt mit nach Hause.",
+    titel: "Mitnehmen",
+    text: "Was du gemacht hast, nimmst du direkt mit nach Hause.",
   },
 ];
 

@@ -284,9 +284,13 @@ Feld „Unverträglichkeiten“.
 
 **Accessoire-Workshop:** ca. 2 Stunden, allein 109 €, zu zweit 59 € pro
 Person (118 €). Start dienstags bis freitags zwischen 14 und 17 Uhr,
-samstags und sonntags zwischen 11 und 17 Uhr. Kleine Accessoires nach Wahl,
-so viele, wie die Zeit erlaubt; eigene Ideen per optionalem Feld „Eigene
-Idee“ im Buchungsformular oder per E-Mail. Kein Snack-Brett. **Fotos:** Bis
+samstags und sonntags zwischen 11 und 17 Uhr. Kleine Accessoires nach Wahl;
+eigene Ideen per optionalem Feld „Eigene Idee“ im Buchungsformular (mit
+bis zu 3 Dateien: JPG, PNG oder PDF bis 2 MB; Fotos werden im Browser
+verkleinert) oder per E-Mail. Die Dateien liegen in der Upstash-Datenbank
+(`lib/ideen-speicher.ts`); in den Notizen der Buchung in cal.com steht je
+Datei ein Link (`/api/workshop/idee?k=…`). 30 Tage nach dem Workshop werden
+sie automatisch gelöscht. Kein Snack-Brett. **Fotos:** Bis
 eigene Fotos da sind, zeigt die Seite Zeichnungen (`components/workshop/Skizzen.tsx`).
 Fotos (Hochformat 4:5) nach `/public` legen und bei `ACCESSOIRE_ARTEN` als
 `foto` eintragen; das große Bild oben bei `HERO_FOTO` in

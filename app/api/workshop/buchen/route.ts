@@ -1,4 +1,6 @@
 import { PORTEMONNAIE, SNACK, ZAHLUNGSARTEN, euro, preisFuer, workshopNach } from "@/lib/workshop";
+import { SITE_URL } from "@/lib/site";
+import { loescheDateien, pruefeDateien, speichereDateien } from "@/lib/ideen-speicher";
 import { antwort, bucheTermin, gebuchteTermine, ortszeit, passtZuBuchungen, passtZurWebsite } from "@/lib/calcom";
 
 /*
@@ -33,6 +35,8 @@ export async function POST(request: Request) {
   const ernaehrung = text(d?.ernaehrung, 300);
   const sonstiges = text(d?.sonstiges, 2000);
   const idee = w.ideen ? text(d?.idee, 1500) : "";
+  // Dateien zur eigenen Idee (JPG, PNG, PDF) – nur, wo es das Feld gibt
+  const dateien = w.ideen ? pruefeDateien(d?.dateien) : [];
   // Snack-Brett nur, wo es angeboten wird
   const snack = w.snack && d?.snack === true;
 
@@ -45,6 +49,7 @@ export async function POST(request: Request) {
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
     ZAHLUNGSARTEN.some((z) => z.wert === zahlung) &&
     typeof d?.snack === "boolean" &&
+    dateien !== null &&
     d?.zustimmung === true;
   if (!gueltig) return antwort({ ok: false, grund: "ungueltig" }, 400);
 
@@ -61,6 +66,27 @@ export async function POST(request: Request) {
     console.error("[workshop] Belegte Tage nicht abrufbar:", e);
   }
 
+  // Dateien speichern, damit der Link in die Notizen kann. Klappt das nicht,
+  // geht die Anfrage trotzdem raus – die Person wird gebeten, die Dateien zu mailen.
+  let dateiSchluessel = "";
+  let dateienFehler = false;
+  if (dateien && dateien.length) {
+    try {
+      dateiSchluessel = await speichereDateien(dateien, start);
+    } catch (e) {
+      dateienFehler = true;
+      console.error("[workshop] Dateien zur Idee nicht gespeichert:", e);
+    }
+  }
+  const anhaenge = dateien && dateien.length
+    ? dateiSchluessel
+      ? [
+          "Angehängte Dateien (30 Tage nach dem Workshop gelöscht):",
+          ...dateien.map((x, n) => `- ${x.name}: ${SITE_URL}/api/workshop/idee?k=${dateiSchluessel}&n=${n}`),
+        ]
+      : [`Angehängte Dateien: ${dateien.length}, konnten aber nicht gespeichert werden (Person schickt sie per E-Mail).`]
+    : [];
+
   const p = preisFuer(personen, w, snack);
   const notizen = [
     `Workshop: ${w.name}`,
@@ -72,7 +98,7 @@ export async function POST(request: Request) {
     `Teilnehmende: ${namen.join(", ")}`,
     `Zahlung: ${zahlung}`,
     ...(snack ? [`Unverträglichkeiten / vegan: ${ernaehrung || "–"}`] : []),
-    ...(w.ideen ? [`Eigene Idee: ${idee || "–"}`] : []),
+    ...(w.ideen ? [`Eigene Idee: ${idee || "–"}`, ...anhaenge] : []),
     `Sonstiges: ${sonstiges || "–"}`,
     "Teilnahmebedingungen und Datenschutzhinweise bestätigt.",
     "Angefragt über loefflersoul.de",
@@ -80,11 +106,19 @@ export async function POST(request: Request) {
 
   try {
     const r = await bucheTermin(w, { start: start.toISOString(), name: namen[0], email, notizen });
-    if (r.ok) return antwort({ ok: true });
+    if (r.ok) return antwort({ ok: true, dateienFehler });
     console.error("[workshop] cal.com hat die Anfrage nicht angenommen:", r.meldung);
+    await raeumeAuf();
     return antwort({ ok: false, grund: r.vergeben ? "vergeben" : "fehler" }, r.vergeben ? 409 : 502);
   } catch (e) {
     console.error("[workshop] cal.com nicht erreichbar:", e);
+    await raeumeAuf();
     return antwort({ ok: false, grund: "fehler" }, 502);
+  }
+
+  // Ist die Buchung gescheitert, die eben gespeicherten Dateien wieder löschen
+  async function raeumeAuf() {
+    if (!dateiSchluessel || !dateien) return;
+    await loescheDateien(dateiSchluessel, dateien).catch((e) => console.error("[workshop] Aufräumen fehlgeschlagen:", e));
   }
 }

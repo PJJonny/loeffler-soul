@@ -43,7 +43,7 @@ export default function WorkshopTeaser() {
           </h2>
           <p className="mt-6 max-w-prose text-base leading-relaxed text-ink/75 sm:text-lg">
             Allein oder zu zweit zeige ich dir in meinem Atelier, wie aus einem Stück Leder etwas Eigenes
-            wird – ein eigenes Portemonnaie oder kleine Accessoires wie Schlüsselanhänger, Täschchen und
+            wird, ob ein eigenes Portemonnaie oder kleine Accessoires wie Schlüsselanhänger, Täschchen und
             Kartenhalter. Keine Vorkenntnisse nötig, Material inklusive.
           </p>
           <p className="mt-5 text-sm text-ink/70">

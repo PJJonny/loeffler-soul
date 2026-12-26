@@ -122,13 +122,51 @@ function Feuerzeug() {
   );
 }
 
+function Brillenetui() {
+  return (
+    <>
+      {/* Brille, halb im Etui */}
+      <circle cx="80" cy="102" r="20" {...metall} />
+      <circle cx="122" cy="102" r="20" {...metall} />
+      <path d="M100 100 q1 -6 2 0" {...metall} />
+      {/* Etui */}
+      <rect x="40" y="108" width="122" height="64" rx="32" {...strich} fill={LEDER} />
+      <rect x="47" y="115" width="108" height="50" rx="25" {...naht} />
+      <path d="M40 130 Q101 150 162 130" {...strich} fill="none" />
+      <circle cx="101" cy="141" r="6" fill={METALL} />
+      <circle cx="101" cy="141" r="2.5" fill={PAPIER} />
+    </>
+  );
+}
+
+function Idee() {
+  return (
+    <>
+      {/* Blatt mit Skizze */}
+      <rect x="44" y="52" width="112" height="146" rx="3" {...strich} stroke={METALL} fill={PAPIER} />
+      <path d="M72 96 H128 Q134 96 134 102 V146 Q134 152 128 152 H72 Q66 152 66 146 V102 Q66 96 72 96 Z" {...naht} stroke={LINIE} />
+      <path d="M66 112 Q100 128 134 112" {...naht} stroke={LINIE} />
+      <circle cx="100" cy="122" r="4" fill="none" stroke={LINIE} strokeWidth="1.6" />
+      <path d="M60 172 H112 M60 182 H96" stroke={METALL} strokeOpacity="0.45" strokeWidth="2" />
+      {/* Bleistift */}
+      <g transform="rotate(-38 150 178)">
+        <rect x="112" y="171" width="64" height="14" rx="2" {...strich} fill={LEDER_DUNKEL} />
+        <path d="M112 171 L98 178 L112 185 Z" {...strich} fill={PAPIER} />
+        <path d="M98 178 L103 175.5 L103 180.5 Z" fill={METALL} />
+      </g>
+    </>
+  );
+}
+
 const SKIZZEN: Record<string, () => JSX.Element> = {
   anhaenger: Anhaenger,
   taeschchen: Taeschchen,
   kartenhalter: Kartenhalter,
+  brillenetui: Brillenetui,
   kabel: Kabel,
   lesezeichen: Lesezeichen,
   feuerzeug: Feuerzeug,
+  idee: Idee,
 };
 
 /** Zeichnung eines Accessoires (Seitenverhältnis 4:5) */

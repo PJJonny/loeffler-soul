@@ -3,6 +3,23 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Reveal from "../Reveal";
 import { sendeFormular } from "@/lib/formular";
+import { verkleinereFoto } from "@/lib/foto-verkleinern";
+
+/** Dateien zur eigenen Idee – Grenzen wie in lib/ideen-speicher.ts (dort serverseitig geprüft) */
+const DATEIEN_MAX = 3;
+const PDF_BYTES_MAX = 2_000_000;
+const DATEIEN_ZEICHEN_MAX = 4_000_000;
+type Anhang = { name: string; typ: string; daten: string; vorschau?: string };
+
+/** Datei als Base64 (ohne „data:…;base64,“) */
+function alsBase64(datei: File): Promise<string> {
+  return new Promise((ok, fehler) => {
+    const leser = new FileReader();
+    leser.onload = () => ok(String(leser.result).replace(/^data:[^,]*,/, ""));
+    leser.onerror = () => fehler(new Error("Datei nicht lesbar"));
+    leser.readAsDataURL(datei);
+  });
+}
 import {
   ANFRAGE_EMAIL,
   BEDINGUNGEN_LINK,
@@ -19,7 +36,6 @@ import {
   ZAHLUNG_TEXT,
   ZAHLUNGSARTEN,
   euro,
-  IDEEN_TEXT,
   MINDESTALTER,
   istRuhetag,
   preisFuer,
@@ -81,8 +97,8 @@ export default function WorkshopBuchung({ workshop }: { workshop: WorkshopArt })
           <Reveal delay={100}>
             <p className="max-w-prose text-base leading-relaxed text-stone sm:text-lg">
               {live
-                ? `Im Kalender siehst du alle freien Termine – Start ${startzeitenText(workshop)}, jeweils zur vollen Stunde. Allein oder zu zweit.`
-                : `Start ${startzeitenText(workshop)}, jeweils zur vollen Stunde – allein oder zu zweit.`}
+                ? `Im Kalender siehst du alle freien Termine. Start ist ${startzeitenText(workshop)}, jeweils zur vollen Stunde. Du kannst allein oder zu zweit kommen.`
+                : `Start ist ${startzeitenText(workshop)}, jeweils zur vollen Stunde. Du kannst allein oder zu zweit kommen.`}
             </p>
           </Reveal>
         </div>
@@ -200,6 +216,11 @@ function AnfrageFormular({ workshop }: { workshop: WorkshopArt }) {
   const [ernaehrung, setErnaehrung] = useState("");
   const [sonstiges, setSonstiges] = useState("");
   const [idee, setIdee] = useState("");
+  const [anhaenge, setAnhaenge] = useState<Anhang[]>([]);
+  const [anhangLaeuft, setAnhangLaeuft] = useState(false);
+  const [anhangFehler, setAnhangFehler] = useState("");
+  const [dateienFehler, setDateienFehler] = useState(false);
+  const anhangInput = useRef<HTMLInputElement | null>(null);
   const [zustimmung, setZustimmung] = useState(false);
   const [fehler, setFehler] = useState<string[]>([]);
   const [versucht, setVersucht] = useState(false);
@@ -312,6 +333,48 @@ function AnfrageFormular({ workshop }: { workshop: WorkshopArt }) {
     setNamen((alt) => Array.from({ length: n }, (_, i) => alt[i] ?? ""));
   };
 
+  async function anhaengeHinzufuegen(e: React.ChangeEvent<HTMLInputElement>) {
+    const liste = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    if (!liste.length) return;
+    setAnhangFehler("");
+    const frei = DATEIEN_MAX - anhaenge.length;
+    if (liste.length > frei) setAnhangFehler(`Du kannst höchstens ${DATEIEN_MAX} Dateien anhängen.`);
+    setAnhangLaeuft(true);
+    const neu: Anhang[] = [];
+    for (const datei of liste.slice(0, Math.max(0, frei))) {
+      try {
+        if (datei.type === "application/pdf" || /\.pdf$/i.test(datei.name)) {
+          if (datei.size > PDF_BYTES_MAX) {
+            setAnhangFehler(`„${datei.name}“ ist zu groß. PDFs dürfen höchstens 2 MB haben.`);
+            continue;
+          }
+          neu.push({ name: datei.name, typ: "application/pdf", daten: await alsBase64(datei) });
+        } else if (/^image\/(jpeg|png)$/.test(datei.type) || /\.(jpe?g|png)$/i.test(datei.name)) {
+          const url = await verkleinereFoto(datei);
+          neu.push({
+            name: datei.name.replace(/\.(png|jpe?g)$/i, "") + ".jpg",
+            typ: "image/jpeg",
+            daten: url.replace(/^data:[^,]*,/, ""),
+            vorschau: url,
+          });
+        } else {
+          setAnhangFehler("Bitte nur Dateien im Format JPG, PNG oder PDF anhängen.");
+        }
+      } catch {
+        setAnhangFehler(`„${datei.name}“ konnte ich leider nicht lesen. Probier bitte eine andere Datei.`);
+      }
+    }
+    setAnhaenge((alt) => {
+      const alle = [...alt, ...neu].slice(0, DATEIEN_MAX);
+      let summe = 0;
+      const passt = alle.filter((a) => (summe += a.daten.length) <= DATEIEN_ZEICHEN_MAX);
+      if (passt.length < alle.length) setAnhangFehler("Zusammen sind die Dateien zu groß. Schick mir weitere bitte per E-Mail.");
+      return passt;
+    });
+    setAnhangLaeuft(false);
+  }
+
   const preis = personen ? preisFuer(personen, workshop, snack) : null;
 
   // Startzeiten: mit cal.com nur die freien des gewählten Tages
@@ -350,6 +413,7 @@ function AnfrageFormular({ workshop }: { workshop: WorkshopArt }) {
       Zahlungsart: zahlung || "–",
       ...(workshop.snack ? { "Unverträglichkeiten / vegan": snack ? ernaehrung.trim() || "–" : "–" } : {}),
       ...(workshop.ideen ? { "Eigene Idee": idee.trim() || "–" } : {}),
+      ...(workshop.ideen && anhaenge.length ? { "Angehängte Dateien": anhaenge.map((a) => a.name).join(", ") } : {}),
       Sonstiges: sonstiges.trim() || "–",
     };
   };
@@ -388,13 +452,15 @@ function AnfrageFormular({ workshop }: { workshop: WorkshopArt }) {
           snack: workshop.snack && snack,
           ernaehrung: workshop.snack && snack ? ernaehrung.trim() : "",
           idee: workshop.ideen ? idee.trim() : "",
+          dateien: workshop.ideen ? anhaenge.map(({ name, typ, daten }) => ({ name, typ, daten })) : [],
           sonstiges: sonstiges.trim(),
           zustimmung,
           botcheck,
         }),
       });
-      const j: { ok?: boolean; grund?: string } | null = await res.json().catch(() => null);
+      const j: { ok?: boolean; grund?: string; dateienFehler?: boolean } | null = await res.json().catch(() => null);
       if (res.ok && j?.ok) {
+        setDateienFehler(!!j.dateienFehler);
         setStatus("success");
         return;
       }
@@ -470,6 +536,9 @@ function AnfrageFormular({ workshop }: { workshop: WorkshopArt }) {
     setErnaehrung("");
     setSonstiges("");
     setIdee("");
+    setAnhaenge([]);
+    setAnhangFehler("");
+    setDateienFehler(false);
     setZustimmung(false);
     setFehler([]);
     setVersucht(false);
@@ -501,6 +570,15 @@ function AnfrageFormular({ workshop }: { workshop: WorkshopArt }) {
           Noch ist der Termin nicht fest: Ich prüfe ihn und bestätige ihn dir per E-Mail – meist innerhalb
           von 2 Tagen.{LIVE ? " Bis dahin halte ich ihn für dich frei." : ""}
         </p>
+        {dateienFehler ? (
+          <p className="mt-4 max-w-prose text-[0.95rem] leading-relaxed text-ink">
+            Deine Dateien konnte ich leider nicht mitschicken. Schick sie mir bitte per E-Mail an{" "}
+            <a href={`mailto:${ANFRAGE_EMAIL}?subject=${encodeURIComponent(`Meine Idee für den ${workshop.name}`)}`} className={link}>
+              {ANFRAGE_EMAIL}
+            </a>
+            .
+          </p>
+        ) : null}
         <ol className="mt-8 grid gap-5 text-[0.95rem] leading-relaxed text-ink/80 md:grid-cols-3">
           <li className="border-t border-line pt-4">
             <span className="block text-[0.68rem] uppercase tracking-eyebrow text-stone">1 · Bestätigung</span>
@@ -811,24 +889,82 @@ function AnfrageFormular({ workshop }: { workshop: WorkshopArt }) {
 
         {/* Eigene Idee (optional) – nur bei Workshops, in denen man eigene Ideen umsetzen kann */}
         {workshop.ideen ? (
-          <label className="mt-6 block">
-            <span className={label}>Eigene Idee (optional)</span>
-            <textarea
-              rows={3}
-              value={idee}
-              onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setIdee(e.target.value)}
-              placeholder="Hast du etwas Bestimmtes im Kopf? Beschreib es kurz."
-              maxLength={1500}
-              className={`${feld} resize-none`}
-            />
-            <span className="mt-1.5 block text-[0.75rem] leading-relaxed text-stone">
-              {IDEEN_TEXT.replace(/^Du hast eine eigene Idee\? /, "")} Fotos oder Skizzen kannst du mir an{" "}
+          <div className="mt-6">
+            <label className="block">
+              <span className={label}>Eigene Idee (optional)</span>
+              <textarea
+                rows={3}
+                value={idee}
+                onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setIdee(e.target.value)}
+                placeholder="Hast du etwas Bestimmtes im Kopf? Beschreib es kurz."
+                maxLength={1500}
+                className={`${feld} resize-none`}
+              />
+            </label>
+            {/* Anhänge: JPG, PNG oder PDF */}
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              {anhaenge.map((a, i) => (
+                <span
+                  key={`${a.name}-${i}`}
+                  className="inline-flex max-w-full items-center gap-2 border border-line bg-cream py-1.5 pl-1.5 pr-2 text-[0.8rem] text-ink"
+                >
+                  {a.vorschau ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={a.vorschau} alt="" className="h-8 w-8 shrink-0 object-cover" />
+                  ) : (
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-sand text-[0.62rem] uppercase tracking-wide text-stone">
+                      PDF
+                    </span>
+                  )}
+                  <span className="min-w-0 truncate">{a.name}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAnhaenge((alt) => alt.filter((_, j) => j !== i));
+                      setAnhangFehler("");
+                    }}
+                    aria-label={`${a.name} entfernen`}
+                    className="ml-1 shrink-0 text-[1rem] leading-none text-stone hover:text-ink"
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+              {anhaenge.length < DATEIEN_MAX ? (
+                <button
+                  type="button"
+                  onClick={() => anhangInput.current?.click()}
+                  disabled={anhangLaeuft}
+                  className="inline-flex items-center gap-2 border border-dashed border-ink/30 bg-cream px-3.5 py-2 text-[0.8rem] text-ink transition-colors hover:border-ink disabled:opacity-50"
+                >
+                  {anhangLaeuft ? "Lädt …" : <><span aria-hidden="true">+</span> Datei anhängen</>}
+                </button>
+              ) : null}
+              <input
+                ref={anhangInput}
+                type="file"
+                accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+                multiple
+                onChange={anhaengeHinzufuegen}
+                className="sr-only"
+                tabIndex={-1}
+                aria-hidden="true"
+              />
+            </div>
+            {anhangFehler ? (
+              <p role="alert" className="mt-2 text-[0.78rem] text-cognac-deep">
+                {anhangFehler}
+              </p>
+            ) : null}
+            <span className="mt-2 block text-[0.75rem] leading-relaxed text-stone">
+              Du kannst bis zu {DATEIEN_MAX} Fotos, Skizzen oder PDFs anhängen (JPG, PNG oder PDF, PDFs bis 2 MB). Ich
+              prüfe vorab, ob sich deine Idee im Workshop umsetzen lässt. Du kannst sie mir auch per E-Mail an{" "}
               <a href={`mailto:${ANFRAGE_EMAIL}`} className={link}>
                 {ANFRAGE_EMAIL}
               </a>{" "}
-              schicken.
+              schicken oder einfach mitbringen.
             </span>
-          </label>
+          </div>
         ) : null}
 
         {/* Sonstiges */}
