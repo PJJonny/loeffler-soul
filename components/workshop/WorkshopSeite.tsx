@@ -9,6 +9,8 @@ import {
   BEDINGUNGEN_LINK,
   BESTAETIGUNG_TEXT,
   KONTAKT_WORKSHOP_LINK,
+  MINDESTALTER,
+  MINDESTALTER_TEXT,
   MODELL_TEXT,
   PORTEMONNAIE,
   SICHERHEIT_TEXT,
@@ -18,6 +20,7 @@ import {
   abPreis,
   euro,
   startzeitenText,
+  type WorkshopArt,
 } from "@/lib/workshop";
 
 const W = PORTEMONNAIE;
@@ -228,7 +231,17 @@ export function WorkshopErgebnis() {
 
 /* ---------------------------- Ablauf ---------------------------- */
 
-export function WorkshopAblauf() {
+type Schritt = { n: string; titel: string; text: string };
+
+export function WorkshopAblauf({
+  schritte = ABLAUF,
+  titel = "In sechs Schritten zu deinem Portemonnaie.",
+  text = "Ich begleite dich bei jedem Handgriff. Zwischendurch gibt es Getränke – und eine Pause, wann immer du möchtest. Auf Wunsch stelle ich dir ein Snack-Brett dazu.",
+}: {
+  schritte?: Schritt[];
+  titel?: string;
+  text?: string;
+}) {
   return (
     <section id="ablauf" className="scroll-mt-36 border-t border-line bg-cream">
       <div className="mx-auto max-w-container px-5 py-24 sm:px-8 lg:py-28">
@@ -238,17 +251,14 @@ export function WorkshopAblauf() {
               <span className="h-px w-8 bg-cognac" />
               Ablauf
             </p>
-            <h2 className={h2}>In sechs Schritten zu deinem Portemonnaie.</h2>
+            <h2 className={h2}>{titel}</h2>
           </Reveal>
           <Reveal delay={100}>
-            <p className="mt-6 max-w-prose text-base leading-relaxed text-stone sm:text-lg">
-              Ich begleite dich bei jedem Handgriff. Zwischendurch gibt es Getränke – und eine Pause, wann
-              immer du möchtest. Auf Wunsch stelle ich dir ein Snack-Brett dazu.
-            </p>
+            <p className="mt-6 max-w-prose text-base leading-relaxed text-stone sm:text-lg">{text}</p>
           </Reveal>
         </div>
         <ol className="grid border-l border-t border-line sm:grid-cols-2 lg:grid-cols-3">
-          {ABLAUF.map((s, i) => (
+          {schritte.map((s, i) => (
             <Reveal key={s.n} delay={(i % 3) * 100} as="li">
               <div className="h-full border-b border-r border-line bg-cream p-8 transition-colors duration-500 hover:bg-paper">
                 <span className="font-display text-3xl font-normal text-cognac/70">{s.n}</span>
@@ -277,13 +287,23 @@ const GUT_ZU_WISSEN: [string, string][] = [
     `Auf Wunsch dazu: ${euro(SNACK.proPerson)} pro Person (zu zweit ${euro(SNACK.proPerson * 2)}). ${SNACK.text}. Unverträglichkeiten oder vegan? Gib es bei der Buchung an.`,
   ],
   ["Lederfarben", "Verschiedene Farben zur Auswahl vor Ort, je nach Verfügbarkeit"],
-  ["Startzeiten", `${startzeitenText(W)}. Montags finden keine Workshops statt.`],
+  ["Startzeiten", `Start ${startzeitenText(W)}, jeweils zur vollen Stunde. Montags finden keine Workshops statt.`],
+  ["Mindestalter", MINDESTALTER_TEXT],
   ["Sicherheit", "Du arbeitest mit scharfem Werkzeug – zu Beginn zeige ich dir den sicheren Umgang damit"],
   ["Ort", `${ALLGEMEIN.ort} – die genaue Adresse kommt mit der Terminbestätigung`],
 ];
 
-export function WorkshopPreise() {
-  const [allein, zuZweit] = W.preise;
+export function WorkshopPreise({
+  workshop = W,
+  gutZuWissen = GUT_ZU_WISSEN,
+  hinweis,
+}: {
+  workshop?: WorkshopArt;
+  gutZuWissen?: [string, string][];
+  /** Kleingedrucktes unter den Preisen (Standard: Portemonnaie mit Snack-Brett) */
+  hinweis?: React.ReactNode;
+}) {
+  const [allein, zuZweit] = workshop.preise;
   return (
     <section id="preise" className="scroll-mt-36 border-t border-line bg-sand">
       <div className="mx-auto grid max-w-container gap-14 px-5 py-24 sm:px-8 lg:grid-cols-[1fr_1fr] lg:gap-20 lg:py-28">
@@ -317,9 +337,15 @@ export function WorkshopPreise() {
               ))}
             </ul>
             <p className="mt-4 text-[0.78rem] leading-relaxed text-ink/60">
-              Endpreise inklusive Material und Getränken. Das {SNACK.titel} kannst du bei der Buchung für{" "}
-              {euro(SNACK.proPerson)} pro Person dazunehmen. Gemäß §&nbsp;19 UStG wird keine Umsatzsteuer
-              berechnet.
+              {hinweis ?? (
+                <>
+                  Endpreise inklusive {workshop.inklusive}.
+                  {workshop.snack
+                    ? ` Das ${SNACK.titel} kannst du bei der Buchung für ${euro(SNACK.proPerson)} pro Person dazunehmen.`
+                    : ""}{" "}
+                  Gemäß §&nbsp;19 UStG wird keine Umsatzsteuer berechnet.
+                </>
+              )}
             </p>
             <a
               href="#buchen"
@@ -359,7 +385,7 @@ export function WorkshopPreise() {
             Gut zu wissen
           </p>
           <dl className="divide-y divide-ink/10 border-y border-ink/10">
-            {GUT_ZU_WISSEN.map(([term, wert]) => (
+            {gutZuWissen.map(([term, wert]) => (
               <div key={term} className="grid gap-1 py-4 sm:grid-cols-[9rem_1fr] sm:gap-6">
                 <dt className="text-[0.66rem] uppercase tracking-eyebrow text-stone sm:pt-1">{term}</dt>
                 <dd className="text-[0.95rem] leading-relaxed text-ink">{wert}</dd>
@@ -406,7 +432,11 @@ const FRAGEN: Frage[] = [
   },
   {
     f: "Wie lange dauert der Workshop?",
-    a: `Etwa ${W.stunden}, je nach Modell. Eine kleine Pause gibt es, wann immer du möchtest. Start ist ${startzeitenText(W).replace("Dienstag bis Sonntag, Start", "dienstags bis sonntags")}.`,
+    a: `Etwa ${W.stunden}, je nach Modell. Eine kleine Pause gibt es, wann immer du möchtest. Start ist ${startzeitenText(W)}, jeweils zur vollen Stunde. Montags finden keine Workshops statt.`,
+  },
+  {
+    f: "Gibt es ein Mindestalter?",
+    a: `Ja, du musst mindestens ${MINDESTALTER} Jahre alt sein. Im Workshop arbeitest du mit sehr scharfem Werkzeug.`,
   },
   { f: "Wie bezahle ich?", a: ZAHLUNG_TEXT },
   { f: "Was passiert, wenn ich absagen muss?", a: STORNO },

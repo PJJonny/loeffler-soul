@@ -4,12 +4,14 @@ import {
   ANFRAGE_EMAIL,
   BUCHBARE_WORKSHOPS,
   KONTAKT_WORKSHOP_LINK,
+  MINDESTALTER,
   RUHETAG_TEXT,
   SICHERHEIT_TEXT,
   SNACK,
   STORNO,
   ZAHLUNG_TEXT,
   euro,
+  startzeitenText,
 } from "@/lib/workshop";
 
 /*
@@ -72,18 +74,24 @@ export default function TeilnahmebedingungenPage() {
           mit einer Pause nach Wunsch. Teilnehmen können eine oder zwei Personen – der Termin gehört nur dir
           bzw. euch.
         </p>
+        <p>
+          Teilnehmen kann, wer mindestens {MINDESTALTER} Jahre alt ist, weil im Workshop mit sehr scharfem Werkzeug
+          gearbeitet wird.
+        </p>
         <ul className="list-disc space-y-1 pl-5">
           {BUCHBARE_WORKSHOPS.map((w) => (
             <li key={w.slug}>
-              {w.name}: Dauer {w.dauer}
+              {w.name}: Dauer {w.dauer}, Start {startzeitenText(w)}, jeweils zur vollen Stunde
             </li>
           ))}
         </ul>
         <p>
-          Im Preis enthalten sind meine Anleitung, das Material (beim Portemonnaie Leder und Garn), die Nutzung
-          des Werkzeugs sowie alkoholfreie Getränke. Was du fertigst, nimmst du mit. Beim Portemonnaie wählst du
-          das Modell aus den verfügbaren Schnittmustern (nur für Karten oder mit Münzfach), die Lederfarbe vor
-          Ort aus den verfügbaren Farben.
+          Im Preis enthalten sind meine Anleitung, das Material und die Nutzung des Werkzeugs, beim
+          Portemonnaie-Workshop außerdem alkoholfreie Getränke. Was du fertigst, nimmst du mit. Beim Portemonnaie
+          wählst du das Modell aus den verfügbaren Schnittmustern (nur für Karten oder mit Münzfach), die
+          Lederfarbe vor Ort aus den verfügbaren Farben. Beim Accessoire-Workshop wählst du aus meinen
+          Schnittmustern, was du machen möchtest, und das Leder vor Ort aus den verfügbaren Ledern. Eigene Ideen
+          setze ich um, soweit sie sich im Workshop machen lassen.
         </p>
         <p>
           Gruppenworkshops für mehr als zwei Personen biete ich{" "}
@@ -117,12 +125,12 @@ export default function TeilnahmebedingungenPage() {
           </div>
         ))}
         <p>
-          {SNACK.titel} (optional, bei der Buchung wählbar): {euro(SNACK.proPerson)} pro Person, zu zweit{" "}
-          {euro(SNACK.proPerson * 2)}.
+          {SNACK.titel} (nur beim Portemonnaie-Workshop, optional bei der Buchung wählbar):{" "}
+          {euro(SNACK.proPerson)} pro Person, zu zweit {euro(SNACK.proPerson * 2)}.
         </p>
         <p>
-          Alle Preise sind Endpreise inklusive Material und Getränken. Gemäß §&nbsp;19 UStG wird keine
-          Umsatzsteuer berechnet.
+          Alle Preise sind Endpreise inklusive Material, beim Portemonnaie-Workshop auch inklusive Getränken.
+          Gemäß §&nbsp;19 UStG wird keine Umsatzsteuer berechnet.
         </p>
         <p>{ZAHLUNG_TEXT}</p>
       </Abschnitt>
@@ -152,8 +160,9 @@ export default function TeilnahmebedingungenPage() {
 
       <Abschnitt titel="8. Verpflegung">
         <p>
-          Alkoholfreie Getränke sind inklusive. Ein {SNACK.titel} ({SNACK.text.replace(/^Vegetarisch/, "vegetarisch")})
-          kannst du bei der Buchung gegen Aufpreis dazunehmen. Unverträglichkeiten oder vegane Ernährung
+          Beim Portemonnaie-Workshop sind alkoholfreie Getränke inklusive. Ein {SNACK.titel} (
+          {SNACK.text.replace(/^Vegetarisch/, "vegetarisch")}) kannst du dort bei der Buchung gegen Aufpreis
+          dazunehmen. Beim Accessoire-Workshop ist kein {SNACK.titel} buchbar. Unverträglichkeiten oder vegane Ernährung
           berücksichtige ich dabei, wenn du sie bei der Buchung angibst. Bei schweren Lebensmittelallergien
           sprich mich bitte vor dem Workshop an.
         </p>

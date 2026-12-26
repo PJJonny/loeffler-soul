@@ -43,8 +43,8 @@ export default function WorkshopTeaser() {
           </h2>
           <p className="mt-6 max-w-prose text-base leading-relaxed text-ink/75 sm:text-lg">
             Allein oder zu zweit zeige ich dir in meinem Atelier, wie aus einem Stück Leder etwas Eigenes
-            wird. Näh dein eigenes Portemonnaie – bald gibt es auch einen Workshop für kleine Accessoires.
-            Keine Vorkenntnisse nötig, Material inklusive.
+            wird – ein eigenes Portemonnaie oder kleine Accessoires wie Schlüsselanhänger, Täschchen und
+            Kartenhalter. Keine Vorkenntnisse nötig, Material inklusive.
           </p>
           <p className="mt-5 text-sm text-ink/70">
             Allein oder zu zweit · ab {euro(AB_PREIS_WORKSHOP)} pro Person
@@ -61,6 +61,9 @@ export default function WorkshopTeaser() {
             </a>
             <a href="/workshops/portemonnaie" className="link-underline text-[0.74rem] uppercase tracking-wide text-ink/75 hover:text-ink">
               Portemonnaie-Workshop
+            </a>
+            <a href="/workshops/accessoires" className="link-underline text-[0.74rem] uppercase tracking-wide text-ink/75 hover:text-ink">
+              Accessoire-Workshop
             </a>
           </div>
         </Reveal>

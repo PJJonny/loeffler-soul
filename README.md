@@ -257,17 +257,17 @@ Kommt eine weitere eigene Domain dazu, in `lib/schutz.ts` bei
 **`/workshops`** ist die Übersicht: allgemeine Infos (Einstieg, „So läuft ein
 Workshop ab“, „Gut zu wissen“, Fragen), die **Auswahl der Workshops** als
 Karten und **alle Bewertungen**. Jeder buchbare Workshop hat seine eigene
-Seite mit Preisen und Buchung – derzeit **`/workshops/portemonnaie`**. Der
-**Accessoire-Workshop** steht als „Coming soon“ auf der Übersicht, mit
-„Vormerken lassen“ (Kontaktformular, Anliegen „Accessoire-Workshop:
-vormerken“ ist vorausgewählt). Alte Links wie `/workshops#buchen` führen
-automatisch zur Portemonnaie-Seite.
+Seite mit Preisen und Buchung: **`/workshops/portemonnaie`** und
+**`/workshops/accessoires`**. Alte Links wie `/workshops#buchen` führen
+automatisch zur Portemonnaie-Seite. **Mindestalter 18 Jahre** für alle
+Workshops (`MINDESTALTER` in `lib/workshop.ts`).
 
 | Was | Wo |
 | --- | --- |
 | Workshop-Arten (Name, Dauer, Preise, Startzeiten, cal.com), Snack-Brett, Ruhetag, Zahlung, Storno | `lib/workshop.ts` |
 | Übersicht `/workshops` | `app/workshops/page.tsx`, `components/workshop/WorkshopUebersicht.tsx` |
 | Portemonnaie-Seite | `app/workshops/portemonnaie/page.tsx`, `components/workshop/WorkshopSeite.tsx` |
+| Accessoire-Seite | `app/workshops/accessoires/page.tsx`, `components/workshop/AccessoireSeite.tsx`; Accessoire-Arten der Galerie: `ACCESSOIRE_ARTEN` in `lib/workshop.ts` |
 | Buchungsformular (für jede Workshop-Art) | `components/workshop/WorkshopBuchung.tsx` |
 | Anbindung an cal.com (freie Termine, Buchung) | `lib/calcom.ts`, `app/api/workshop/termine`, `app/api/workshop/buchen` |
 | Teilnahmebedingungen | `app/workshops/teilnahmebedingungen/page.tsx` |
@@ -275,15 +275,22 @@ automatisch zur Portemonnaie-Seite.
 | Fotos | `public/workshop-hero.jpg` (zugeklappt, 3:4), Galerie: `workshop-karten.jpg`, `workshop-offen.jpg`, `workshop-innen.jpg` (je 3:2), `workshop-naht.jpg` (Detail, 3:4); Vorschaubild beim Teilen: `workshop-og.jpg` (1200 × 630). |
 
 **Portemonnaie:** ca. 5 Stunden (je nach Modell), allein 249 €, zu zweit
-149 € pro Person (298 €). Start dienstags bis sonntags um 11, 12, 13, 14 oder
-15 Uhr. Montags keine Workshops (`RUHETAGE` in `lib/workshop.ts`).
+149 € pro Person (298 €). Start dienstags bis freitags um 14 oder 15 Uhr,
+samstags und sonntags um 11, 12, 13, 14 oder 15 Uhr. Montags keine Workshops
+(`RUHETAGE` in `lib/workshop.ts`). Getränke sind inklusive; das
+**Snack-Brett** wird bei der Buchung optional dazugewählt: 25 € pro Person
+(zu zweit 50 €), `SNACK` in `lib/workshop.ts`. Nur wer es wählt, sieht das
+Feld „Unverträglichkeiten“.
 
-**Verpflegung:** Getränke sind inklusive. Das **Snack-Brett** wird bei der
-Buchung optional dazugewählt: 25 € pro Person (zu zweit 50 €), `SNACK` in
-`lib/workshop.ts`. Nur wer es wählt, sieht das Feld „Unverträglichkeiten“.
-
-**Accessoire-Workshop:** ca. 2 Stunden, allein oder zu zweit (Gruppen auf
-Anfrage), Start 11 bis 17 Uhr (schon eingetragen).
+**Accessoire-Workshop:** ca. 2 Stunden, allein 109 €, zu zweit 59 € pro
+Person (118 €). Start dienstags bis freitags zwischen 14 und 17 Uhr,
+samstags und sonntags zwischen 11 und 17 Uhr. Kleine Accessoires nach Wahl,
+so viele, wie die Zeit erlaubt; eigene Ideen per optionalem Feld „Eigene
+Idee“ im Buchungsformular oder per E-Mail. Kein Snack-Brett. **Fotos:** Bis
+eigene Fotos da sind, zeigt die Seite Zeichnungen (`components/workshop/Skizzen.tsx`).
+Fotos (Hochformat 4:5) nach `/public` legen und bei `ACCESSOIRE_ARTEN` als
+`foto` eintragen; das große Bild oben bei `HERO_FOTO` in
+`components/workshop/AccessoireSeite.tsx` (3:4).
 
 **Wie viele Workshops pro Tag?** Grundsätzlich einer. Ausnahme: Samstags und
 sonntags dürfen **zwei Accessoire-Workshops** stattfinden, mit mindestens
@@ -294,12 +301,8 @@ der Tag voll – und umgekehrt. Die Website kann das nur mit dem
 Accessoire-Workshop buchbar wird, ist er deshalb nötig. Im
 Accessoire-Termintyp bei cal.com außerdem „Puffer vor“ und „Puffer nach dem
 Termin“ je **60 Minuten** einstellen und „Buchungshäufigkeit begrenzen“
-auf **2 pro Tag**. **Buchbar machen:** in `lib/workshop.ts` bei `ACCESSOIRES`
-`status: "buchbar"`, `preise` und `calLink` (eigener cal.com-Termintyp mit
-120 Minuten) eintragen, eine Seite nach dem Muster von
-`app/workshops/portemonnaie/page.tsx` anlegen und in `app/sitemap.ts`
-ergänzen. Sobald es zwei buchbare Workshops gibt, fragt das
-Bewertungsformular automatisch, welcher Workshop es war.
+auf **2 pro Tag** (Einstellungen siehe unten). Weil es zwei buchbare
+Workshops gibt, fragt das Bewertungsformular, welcher Workshop es war.
 
 Mehr als zwei Personen passen nicht ins Atelier – Gruppen fragen über das
 Kontaktformular der Startseite an (`KONTAKT_WORKSHOP_LINK`).
@@ -353,11 +356,12 @@ Freitag, Start 9 und 13 Uhr, kein Mindestvorlauf, keine Tagesgrenze, buchbar
 
 1. Dauer **300 Minuten** (5 Stunden); Ort: „Mein Atelier in Konstanz am Münsterplatz –
    die genaue Adresse folgt mit der Bestätigung“.
-2. Verfügbarkeit: eigener Zeitplan **Dienstag bis Sonntag, 11:00–20:00**
-   (letzter Start 15 Uhr + 5 Stunden). Montag ohne Zeiten.
+2. Verfügbarkeit: eigener Zeitplan **Dienstag bis Freitag 14:00–20:00,
+   Samstag und Sonntag 11:00–20:00** (letzter Start 15 Uhr + 5 Stunden).
+   Montag ohne Zeiten.
 3. Unter **Grenzen** (engl. „Limits“):
    - Zeitfenster-Intervall (engl. „Time-slot intervals“) **60 Minuten** →
-     Start um 11, 12, … 15 Uhr
+     Start zur vollen Stunde
    - Mindestvorlauf **2 Tage**
    - Buchungshäufigkeit begrenzen: **1 pro Tag**
    - Zukünftige Buchungen begrenzen: **6 Monate**
@@ -373,9 +377,24 @@ Freitag, Start 9 und 13 Uhr, kein Mindestvorlauf, keine Tagesgrenze, buchbar
    ausgeblendet) – dort stehen Personen, Namen, Zahlung, Unverträglichkeiten
    und Sonstiges.
 
+#### Einstellungen im cal.com-Termintyp „Accessoire-Workshop“
+
+Termintyp mit der Adresse **cal.com/alina-loeffler/accessoire-workshop**
+(in `lib/workshop.ts` als `calLink` bei `ACCESSOIRES`):
+
+1. Dauer **120 Minuten**; Ort wie beim Portemonnaie.
+2. Verfügbarkeit: eigener Zeitplan **Dienstag bis Freitag 14:00–19:00,
+   Samstag und Sonntag 11:00–19:00** (letzter Start 17 Uhr + 2 Stunden).
+   Montag ohne Zeiten.
+3. Grenzen: Zeitfenster-Intervall **60 Minuten**, Mindestvorlauf **2 Tage**,
+   Buchungshäufigkeit **2 pro Tag**, Puffer vor und nach dem Termin je
+   **60 Minuten**, zukünftige Buchungen **6 Monate**.
+4. Erweitert: **„Bestätigung erforderlich“** einschalten; keine
+   Pflicht-Buchungsfragen; „Zusätzliche Notizen“ einblenden.
+
 Ändern sich Preise oder Zeiten, beides anpassen: `lib/workshop.ts` **und**
 die Einstellungen in cal.com. Zur Sicherheit zeigt die Website nur
-Startzeiten aus `startzeiten` der Workshop-Art (Portemonnaie 11–15 Uhr),
+Startzeiten aus `startzeiten` der Workshop-Art (werktags und Wochenende getrennt),
 nie montags und frühestens in `VORLAUF_TAGE` Tagen – auch wenn cal.com mehr
 anbietet. „Ein Workshop pro Tag“ gilt über alle Workshop-Arten hinweg.
 

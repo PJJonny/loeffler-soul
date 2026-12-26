@@ -115,7 +115,7 @@ export default function DatenschutzPage() {
               Erst wenn du eine Anfrage absendest, übermitteln wir deine Angaben an
               cal.com: Name und E-Mail-Adresse, den gewählten Workshop und Termin, ob
               du allein oder zu zweit kommst (ggf. mit dem Namen der zweiten Person),
-              ob du ein Snack-Brett dazubuchst, die gewünschte Zahlungsart,
+              ob du ein Snack-Brett dazubuchst, eine freiwillig beschriebene eigene Idee, die gewünschte Zahlungsart,
               freiwillige Angaben zu Unverträglichkeiten oder veganer Ernährung sowie
               deine Nachricht. cal.com trägt die Anfrage in
               unseren Kalender ein und schickt dir und uns E-Mails zur Anfrage und zur
@@ -164,7 +164,7 @@ export default function DatenschutzPage() {
             Workshop-Anfragen über das Formular auf der Workshop-Seite übermitteln
             wir ebenfalls über Web3Forms an unser E-Mail-Postfach. Verarbeitet
             werden der gewünschte Workshop und Termin, ob du allein oder zu zweit
-            kommst, ob du ein Snack-Brett dazubuchst, die Namen der Teilnehmenden, deine E-Mail-Adresse, die gewünschte
+            kommst, ob du ein Snack-Brett dazubuchst, eine freiwillig beschriebene eigene Idee, die Namen der Teilnehmenden, deine E-Mail-Adresse, die gewünschte
             Zahlungsart, freiwillige Angaben zu Unverträglichkeiten oder veganer
             Ernährung und deine Nachricht – zur Bestätigung, Vorbereitung,
             Durchführung und Abrechnung des Workshops (Art. 6 Abs. 1 lit. b DSGVO).

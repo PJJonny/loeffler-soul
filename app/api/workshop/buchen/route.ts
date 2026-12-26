@@ -32,7 +32,9 @@ export async function POST(request: Request) {
   const zahlung = text(d?.zahlung, 100);
   const ernaehrung = text(d?.ernaehrung, 300);
   const sonstiges = text(d?.sonstiges, 2000);
-  const snack = d?.snack === true;
+  const idee = w.ideen ? text(d?.idee, 1500) : "";
+  // Snack-Brett nur, wo es angeboten wird
+  const snack = w.snack && d?.snack === true;
 
   const gueltig =
     !Number.isNaN(start.getTime()) &&
@@ -65,11 +67,12 @@ export async function POST(request: Request) {
     personen === 1
       ? `Personen: allein – ${euro(p.workshop)}`
       : `Personen: zu zweit – ${euro(p.workshop)} (${euro(p.proPerson)} pro Person)`,
-    `${SNACK.titel}: ${snack ? `ja – ${euro(p.snack)}` : "nein"}`,
+    ...(w.snack ? [`${SNACK.titel}: ${snack ? `ja – ${euro(p.snack)}` : "nein"}`] : []),
     `Gesamt: ${euro(p.gesamt)}`,
     `Teilnehmende: ${namen.join(", ")}`,
     `Zahlung: ${zahlung}`,
     ...(snack ? [`Unverträglichkeiten / vegan: ${ernaehrung || "–"}`] : []),
+    ...(w.ideen ? [`Eigene Idee: ${idee || "–"}`] : []),
     `Sonstiges: ${sonstiges || "–"}`,
     "Teilnahmebedingungen und Datenschutzhinweise bestätigt.",
     "Angefragt über loefflersoul.de",

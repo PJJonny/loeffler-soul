@@ -21,7 +21,7 @@ import {
   WORKSHOPS,
   ZEITZONE,
   calDaten,
-  istRuhetag,
+  startzeitenAm,
   istWochenende,
   type WorkshopArt,
 } from "./workshop";
@@ -64,7 +64,7 @@ export function plusTage(datum: string, n: number) {
  * wenn in cal.com etwas anders eingestellt ist.
  */
 export function passtZurWebsite(w: WorkshopArt, datum: string, zeit: string, heute = ortszeit(new Date()).datum) {
-  return datum >= plusTage(heute, VORLAUF_TAGE) && !istRuhetag(datum) && w.startzeiten.includes(zeit);
+  return datum >= plusTage(heute, VORLAUF_TAGE) && startzeitenAm(w, datum).includes(zeit);
 }
 
 async function holeJson(url: string, init: RequestInit = {}) {

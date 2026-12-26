@@ -2,15 +2,17 @@ import Image from "next/image";
 import Reveal from "../Reveal";
 import { ZoomImage, type LightboxItem } from "../Lightbox";
 import { BewertungenKurz } from "./WorkshopBewertungen";
+import { FotoFolgt, Skizze } from "./Skizzen";
 import type { Frage } from "./WorkshopSeite";
 import {
   ABLAUF_ALLGEMEIN,
   ALLGEMEIN,
   BESTAETIGUNG_TEXT,
   KONTAKT_WORKSHOP_LINK,
+  MINDESTALTER,
+  MINDESTALTER_TEXT,
   RUHETAG_TEXT,
   SICHERHEIT_TEXT,
-  SNACK,
   STORNO,
   VORMERKEN_LINK,
   WORKSHOPS,
@@ -56,7 +58,7 @@ const BILDER: Record<string, LightboxItem> = {
 /* ---------------------------- Einstieg ---------------------------- */
 
 export function UebersichtEinstieg() {
-  const fakten = ["Allein oder zu zweit", "Keine Vorkenntnisse nötig", "Material inklusive", "Getränke inklusive"];
+  const fakten = ["Allein oder zu zweit", "Keine Vorkenntnisse nötig", "Material inklusive", `Ab ${MINDESTALTER} Jahren`];
   return (
     <section id="workshop" className="relative overflow-hidden bg-cream pt-36 sm:pt-44">
       <div className="mx-auto grid max-w-container items-center gap-12 px-5 pb-16 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:pb-24">
@@ -183,10 +185,20 @@ function WorkshopKarte({ workshop: w }: { workshop: WorkshopArt }) {
             sizes="(max-width: 768px) 100vw, 50vw"
             className={`object-cover ${bald ? "" : "img-zoom"}`}
           />
-        ) : (
+        ) : bald ? (
           <div aria-hidden="true" className="flex h-full items-center justify-center">
             <span className="font-display text-[2.4rem] italic text-cognac-deep/50 sm:text-[3rem]">Coming soon</span>
           </div>
+        ) : (
+          // Noch kein Foto: Zeichnungen als Platzhalter (components/workshop/Skizzen.tsx)
+          <>
+            <div className="grid h-full grid-cols-3 place-items-center gap-2 px-6 py-4">
+              {["anhaenger", "taeschchen", "kartenhalter"].map((id) => (
+                <Skizze key={id} id={id} className="h-[85%] w-auto" />
+              ))}
+            </div>
+            <FotoFolgt />
+          </>
         )}
         {bald && bild ? (
           <span className="absolute left-4 top-4 rounded-full bg-ink px-4 py-1.5 text-[0.62rem] uppercase tracking-eyebrow text-cream">
@@ -264,7 +276,7 @@ export function AblaufAllgemein() {
           <Reveal delay={100}>
             <p className="mt-6 max-w-prose text-base leading-relaxed text-stone sm:text-lg">
               Egal, was du machst: Ich begleite dich bei jedem Handgriff, und du arbeitest in deinem eigenen
-              Tempo. Getränke sind inklusive, eine Pause gibt es, wann immer du möchtest.
+              Tempo.
             </p>
           </Reveal>
         </div>
@@ -289,17 +301,13 @@ export function AblaufAllgemein() {
 const GUT_ZU_WISSEN: [string, string][] = [
   ["Personen", "Allein oder zu zweit – der Termin gehört nur dir bzw. euch. Gruppen auf Anfrage."],
   ["Vorkenntnisse", "Keine nötig, ich zeige dir jeden Schritt"],
-  ["Material", "Leder, Garn und Werkzeug sind inklusive"],
-  ["Getränke", "Alkoholfreie Getränke sind inklusive"],
-  [
-    SNACK.titel,
-    `Auf Wunsch bei der Buchung dazu: ${euro(SNACK.proPerson)} pro Person (zu zweit ${euro(SNACK.proPerson * 2)}). ${SNACK.text}.`,
-  ],
+  ["Material", "Alle Materialien und das Werkzeug sind inklusive"],
   [
     "Termine",
     `${RUHETAG_TEXT} – die Startzeiten stehen beim jeweiligen Workshop. Montags finden keine Workshops statt.`,
   ],
   ["Lederfarben", "Verschiedene Farben zur Auswahl vor Ort, je nach Verfügbarkeit"],
+  ["Mindestalter", MINDESTALTER_TEXT],
   ["Sicherheit", "Du arbeitest mit scharfem Werkzeug – zu Beginn zeige ich dir den sicheren Umgang damit"],
   ["Ort", `${ALLGEMEIN.ort} – die genaue Adresse kommt mit der Terminbestätigung`],
 ];
@@ -342,8 +350,8 @@ export const FRAGEN_ALLGEMEIN: Frage[] = [
     a: "Allein oder zu zweit – mehr Platz ist in meinem Atelier leider nicht. Der Termin gehört dann nur dir bzw. euch. Gruppenworkshops biete ich auf Anfrage in einem größeren Raum an.",
   },
   {
-    f: "Gibt es etwas zu essen?",
-    a: `Alkoholfreie Getränke sind inklusive. Ein ${SNACK.titel} (${SNACK.text}) kannst du bei der Buchung dazunehmen – ${euro(SNACK.proPerson)} pro Person, zu zweit ${euro(SNACK.proPerson * 2)}.`,
+    f: "Gibt es ein Mindestalter?",
+    a: `Ja, du musst mindestens ${MINDESTALTER} Jahre alt sein. Im Workshop arbeitest du mit sehr scharfem Werkzeug.`,
   },
   {
     f: "An welchen Tagen finden Workshops statt?",

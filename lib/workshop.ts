@@ -12,9 +12,8 @@
   Jede Art bekommt eine Karte auf der Übersicht /workshops. Buchbare Arten
   haben eine eigene Seite (/workshops/<slug>) mit Buchung; Arten mit
   status "bald" erscheinen als „Coming soon“ (mit Vormerken über das
-  Kontaktformular). Wird der Accessoire-Workshop buchbar: status auf
-  "buchbar", Preise und cal.com-Termintyp eintragen und eine Seite anlegen
-  (Vorlage: app/workshops/portemonnaie/page.tsx).
+  Kontaktformular). Für eine neue buchbare Art: Preise und cal.com-Termintyp
+  eintragen und eine Seite anlegen (Vorlage: app/workshops/accessoires/page.tsx).
 */
 
 export type Preisstufe = { personen: number; titel: string; proPerson: number };
@@ -41,10 +40,20 @@ export type WorkshopArt = {
   maxAmWochenende: number;
   /** Preise pro Person (Endpreise, § 19 UStG) – leer, solange noch nicht buchbar */
   preise: Preisstufe[];
-  /** Mögliche Startzeiten (Ruhetage siehe RUHETAGE). Mit cal.com zeigt die Website nur freie Zeiten aus dieser Liste. */
-  startzeiten: string[];
+  /**
+   * Mögliche Startzeiten – werktags (Dienstag bis Freitag) und am Wochenende
+   * (Samstag, Sonntag). Montags keine Workshops (RUHETAGE). Mit cal.com zeigt
+   * die Website nur freie Zeiten aus diesen Listen.
+   */
+  startzeiten: { werktags: string[]; wochenende: string[] };
   /** cal.com: Benutzername/Termintyp (ohne https://cal.com/) – leer = ohne cal.com */
   calLink: string;
+  /** Snack-Brett bei der Buchung dazuwählbar? */
+  snack: boolean;
+  /** Was im Preis enthalten ist – für „Endpreis inkl. …“ */
+  inklusive: string;
+  /** Feld „Eigene Idee“ im Buchungsformular (optional für die Teilnehmenden) */
+  ideen: boolean;
 };
 
 export const PORTEMONNAIE: WorkshopArt = {
@@ -62,25 +71,61 @@ export const PORTEMONNAIE: WorkshopArt = {
     { personen: 1, titel: "Allein", proPerson: 249 },
     { personen: 2, titel: "Zu zweit", proPerson: 149 },
   ],
-  startzeiten: ["11:00", "12:00", "13:00", "14:00", "15:00"],
+  startzeiten: {
+    werktags: ["14:00", "15:00"],
+    wochenende: ["11:00", "12:00", "13:00", "14:00", "15:00"],
+  },
   calLink: "alina-loeffler/workshop",
+  snack: true,
+  inklusive: "Material und Getränken",
+  ideen: false,
 };
 
 export const ACCESSOIRES: WorkshopArt = {
   slug: "accessoires",
   name: "Accessoire-Workshop",
   titel: "Kleine Accessoires",
-  status: "bald",
-  text: "Du wählst aus verschiedenen kleinen Accessoires: einfache Täschchen mit Druckknopf, Schlüsselanhänger, Lesezeichen, Brillenetuis und mehr.",
+  status: "buchbar",
+  text: "Schlüsselanhänger, kleine Täschchen, Kartenhalter, Kabelsortierer, Lesezeichen und mehr – du machst so viele kleine Stücke, wie in zwei Stunden in deine Hände passen. Eigene Ideen sind willkommen.",
   dauer: "ca. 2 Stunden",
   stunden: "2 Stunden",
   dauerKurz: "ca. 2 Std.",
   minuten: 120,
   maxAmWochenende: 2,
-  preise: [],
-  startzeiten: ["11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"],
-  calLink: "",
+  preise: [
+    { personen: 1, titel: "Allein", proPerson: 109 },
+    { personen: 2, titel: "Zu zweit", proPerson: 59 },
+  ],
+  startzeiten: {
+    werktags: ["14:00", "15:00", "16:00", "17:00"],
+    wochenende: ["11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"],
+  },
+  // Termintyp in cal.com: https://cal.com/alina-loeffler/accessoire-workshop (120 Minuten)
+  calLink: "alina-loeffler/accessoire-workshop",
+  snack: false,
+  inklusive: "Material",
+  ideen: true,
 };
+
+/*
+  ACCESSOIRES – was man im Workshop machen kann (Galerie auf
+  /workshops/accessoires). foto: Datei in /public (Seitenverhältnis 4:5).
+  Ohne foto zeigt die Seite eine Zeichnung als Platzhalter (components/workshop/Skizzen.tsx).
+*/
+export type AccessoireArt = { id: string; titel: string; text: string; foto?: string };
+
+export const ACCESSOIRE_ARTEN: AccessoireArt[] = [
+  { id: "anhaenger", titel: "Schlüssel- und Taschenanhänger", text: "Für deinen Schlüsselbund oder als Schmuck an der Tasche." },
+  { id: "taeschchen", titel: "Kleine Täschchen", text: "Mit Druckknopf – für Kleingeld, Kopfhörer oder was sonst lose herumfliegt." },
+  { id: "kartenhalter", titel: "Kartenhalter", text: "Schmal und flach, für die Karten, die du wirklich brauchst." },
+  { id: "kabel", titel: "Kabelsortierer", text: "Hält Ladekabel und Kopfhörer zusammen, mit Druckknopf." },
+  { id: "lesezeichen", titel: "Lesezeichen", text: "Als Ecke, die über die Seite rutscht – oder ganz klassisch." },
+  { id: "feuerzeug", titel: "Feuerzeugtaschen", text: "Eine Hülle aus Leder, auf Wunsch mit Anhänger." },
+];
+
+/** Eigene Ideen – erscheint auf der Seite, in den Fragen und beim Formularfeld */
+export const IDEEN_TEXT =
+  "Du hast eine eigene Idee? Bring sie gern mit – oder schick sie mir vorab, dann prüfe ich, ob sie sich im Workshop umsetzen lässt.";
 
 /** Reihenfolge auf der Übersicht */
 export const WORKSHOPS: WorkshopArt[] = [PORTEMONNAIE, ACCESSOIRES];
@@ -119,7 +164,7 @@ export const SNACK = {
 export function preisFuer(personen: number, w: WorkshopArt = PORTEMONNAIE, snack = false) {
   const stufe = w.preise.find((p) => p.personen === personen) ?? w.preise[0];
   const workshop = stufe.proPerson * stufe.personen;
-  const snackPreis = snack ? SNACK.proPerson * stufe.personen : 0;
+  const snackPreis = snack && w.snack ? SNACK.proPerson * stufe.personen : 0;
   return { proPerson: stufe.proPerson, workshop, snack: snackPreis, gesamt: workshop + snackPreis };
 }
 
@@ -140,12 +185,28 @@ export function istWochenende(datum: string) {
 export const RUHETAGE = [1];
 export const RUHETAG_TEXT = "Dienstag bis Sonntag";
 
-/** Startzeiten als Text, z. B. „Dienstag bis Sonntag, Start zwischen 11 und 15 Uhr zur vollen Stunde“ */
-export function startzeitenText(w: WorkshopArt) {
-  const erste = parseInt(w.startzeiten[0], 10);
-  const letzte = parseInt(w.startzeiten[w.startzeiten.length - 1], 10);
-  return `${RUHETAG_TEXT}, Start zwischen ${erste} und ${letzte} Uhr zur vollen Stunde`;
+/** Startzeiten eines Tages ("JJJJ-MM-TT") – leer an Ruhetagen */
+export function startzeitenAm(w: WorkshopArt, datum: string) {
+  if (!datum || istRuhetag(datum)) return [];
+  return istWochenende(datum) ? w.startzeiten.wochenende : w.startzeiten.werktags;
 }
+
+/** „um 14 Uhr“, „um 14 oder 15 Uhr“, „zwischen 11 und 17 Uhr“ */
+function spanne(zeiten: string[]) {
+  const h = zeiten.map((z) => parseInt(z, 10));
+  if (h.length === 1) return `um ${h[0]} Uhr`;
+  if (h.length === 2) return `um ${h[0]} oder ${h[1]} Uhr`;
+  return `zwischen ${h[0]} und ${h[h.length - 1]} Uhr`;
+}
+
+/** Startzeiten als Text, z. B. „dienstags bis freitags um 14 oder 15 Uhr, samstags und sonntags zwischen 11 und 15 Uhr“ */
+export function startzeitenText(w: WorkshopArt) {
+  return `dienstags bis freitags ${spanne(w.startzeiten.werktags)}, samstags und sonntags ${spanne(w.startzeiten.wochenende)}`;
+}
+
+/** Mindestalter für alle Workshops – es wird mit sehr scharfem Werkzeug gearbeitet */
+export const MINDESTALTER = 18;
+export const MINDESTALTER_TEXT = `Teilnahme ab ${MINDESTALTER} Jahren – du arbeitest mit sehr scharfem Werkzeug.`;
 
 /** Ist dieser Tag ("JJJJ-MM-TT") ein Ruhetag? */
 export function istRuhetag(datum: string) {
@@ -181,7 +242,7 @@ export const ABLAUF_ALLGEMEIN: { n: string; titel: string; text: string }[] = [
   {
     n: "01",
     titel: "Ankommen und Einführung",
-    text: "Bei einem Getränk zeige ich dir Material, Werkzeug und die wichtigsten Handgriffe – und wie du sicher mit dem scharfen Werkzeug arbeitest.",
+    text: "Ich zeige dir Material, Werkzeug und die wichtigsten Handgriffe – und wie du sicher mit dem scharfen Werkzeug arbeitest.",
   },
   {
     n: "02",
@@ -241,6 +302,40 @@ export const ABLAUF: { n: string; titel: string; text: string }[] = [
     n: "06",
     titel: "Feinschliff",
     text: "Letzte Korrekturen, dann werden die Kanten versiegelt. Fertig ist dein Portemonnaie.",
+  },
+];
+
+/** Ablauf des Accessoire-Workshops – Schritt 1 bis 6 */
+export const ABLAUF_ACCESSOIRES: { n: string; titel: string; text: string }[] = [
+  {
+    n: "01",
+    titel: "Einführung",
+    text: "Ich zeige dir Material, Werkzeug und die wichtigsten Handgriffe – und wie du sicher mit dem scharfen Werkzeug arbeitest.",
+  },
+  {
+    n: "02",
+    titel: "Aussuchen",
+    text: "Du entscheidest, was du machen möchtest – aus meinen Schnittmustern oder nach deiner eigenen Idee – und wählst dein Leder, je nach Verfügbarkeit.",
+  },
+  {
+    n: "03",
+    titel: "Zuschnitt",
+    text: "Du überträgst das Schnittmuster auf das Leder und schneidest die Teile von Hand aus.",
+  },
+  {
+    n: "04",
+    titel: "Verbinden",
+    text: "Je nach Stück nähst du von Hand, setzt Nieten oder Druckknöpfe – mit meiner Anleitung, Schritt für Schritt.",
+  },
+  {
+    n: "05",
+    titel: "Feinschliff",
+    text: "Kanten glätten und versiegeln – und dein Stück ist fertig.",
+  },
+  {
+    n: "06",
+    titel: "Und noch eins?",
+    text: "Ist noch Zeit, fängst du gleich das nächste an. Alles, was du machst, nimmst du direkt mit nach Hause.",
   },
 ];
 

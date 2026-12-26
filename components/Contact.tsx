@@ -16,14 +16,14 @@ import { INSTAGRAM_HANDLE, INSTAGRAM_URL, SHOP_LINKS } from "@/lib/shop";
 
 /** Anliegen für Workshops – wird über /?anliegen=workshop#kontakt vorausgewählt */
 const WORKSHOP_ANLIEGEN = "Workshop / Gruppenanfrage";
-/** Für Workshops, die noch nicht buchbar sind – /?anliegen=vormerken#kontakt */
-const VORMERKEN_ANLIEGEN = "Accessoire-Workshop: vormerken";
+/** Für Workshops, die noch nicht buchbar sind – /?anliegen=vormerken#kontakt
+    (derzeit sind alle Workshops buchbar; alte Links landen beim Workshop-Anliegen) */
+const VORMERKEN_ANLIEGEN = WORKSHOP_ANLIEGEN;
 
 const INTERESSEN = [
   "Sonderanfertigung",
   "Frage zu einer Tasche",
   WORKSHOP_ANLIEGEN,
-  VORMERKEN_ANLIEGEN,
   "Presse / Kooperation",
   "Feedback zu neuen Entwürfen",
   "Sonstiges",

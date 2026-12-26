@@ -19,8 +19,11 @@ import {
   ZAHLUNG_TEXT,
   ZAHLUNGSARTEN,
   euro,
+  IDEEN_TEXT,
+  MINDESTALTER,
   istRuhetag,
   preisFuer,
+  startzeitenAm,
   startzeitenText,
   type WorkshopArt,
 } from "@/lib/workshop";
@@ -78,8 +81,8 @@ export default function WorkshopBuchung({ workshop }: { workshop: WorkshopArt })
           <Reveal delay={100}>
             <p className="max-w-prose text-base leading-relaxed text-stone sm:text-lg">
               {live
-                ? `Im Kalender siehst du alle freien Termine – ${startzeitenText(workshop)}, allein oder zu zweit.`
-                : `Termine ${startzeitenText(workshop)} – allein oder zu zweit.`}
+                ? `Im Kalender siehst du alle freien Termine – Start ${startzeitenText(workshop)}, jeweils zur vollen Stunde. Allein oder zu zweit.`
+                : `Start ${startzeitenText(workshop)}, jeweils zur vollen Stunde – allein oder zu zweit.`}
             </p>
           </Reveal>
         </div>
@@ -196,6 +199,7 @@ function AnfrageFormular({ workshop }: { workshop: WorkshopArt }) {
   const [snack, setSnack] = useState(false);
   const [ernaehrung, setErnaehrung] = useState("");
   const [sonstiges, setSonstiges] = useState("");
+  const [idee, setIdee] = useState("");
   const [zustimmung, setZustimmung] = useState(false);
   const [fehler, setFehler] = useState<string[]>([]);
   const [versucht, setVersucht] = useState(false);
@@ -311,7 +315,7 @@ function AnfrageFormular({ workshop }: { workshop: WorkshopArt }) {
   const preis = personen ? preisFuer(personen, workshop, snack) : null;
 
   // Startzeiten: mit cal.com nur die freien des gewählten Tages
-  const zeiten = LIVE ? slotsAm(datum).map((s) => s.zeit) : workshop.startzeiten;
+  const zeiten = LIVE ? slotsAm(datum).map((s) => s.zeit) : startzeitenAm(workshop, datum);
 
   const pruefe = () => {
     const f: string[] = [];
@@ -341,10 +345,11 @@ function AnfrageFormular({ workshop }: { workshop: WorkshopArt }) {
       Personen: personen ? personenText(personen) : "–",
       Namen: namen.map((n) => n.trim()).filter(Boolean).join(", ") || "–",
       "Preis Workshop": personen === 2 ? `${euro(p.workshop)} (${euro(p.proPerson)} pro Person)` : euro(p.workshop),
-      [SNACK.titel]: snack ? `ja – ${euro(p.snack)}` : "nein",
+      ...(workshop.snack ? { [SNACK.titel]: snack ? `ja – ${euro(p.snack)}` : "nein" } : {}),
       Gesamt: euro(p.gesamt),
       Zahlungsart: zahlung || "–",
-      "Unverträglichkeiten / vegan": snack ? ernaehrung.trim() || "–" : "–",
+      ...(workshop.snack ? { "Unverträglichkeiten / vegan": snack ? ernaehrung.trim() || "–" : "–" } : {}),
+      ...(workshop.ideen ? { "Eigene Idee": idee.trim() || "–" } : {}),
       Sonstiges: sonstiges.trim() || "–",
     };
   };
@@ -380,8 +385,9 @@ function AnfrageFormular({ workshop }: { workshop: WorkshopArt }) {
           namen: namen.map((n) => n.trim()),
           email: email.trim(),
           zahlung,
-          snack,
-          ernaehrung: snack ? ernaehrung.trim() : "",
+          snack: workshop.snack && snack,
+          ernaehrung: workshop.snack && snack ? ernaehrung.trim() : "",
+          idee: workshop.ideen ? idee.trim() : "",
           sonstiges: sonstiges.trim(),
           zustimmung,
           botcheck,
@@ -463,6 +469,7 @@ function AnfrageFormular({ workshop }: { workshop: WorkshopArt }) {
     setSnack(false);
     setErnaehrung("");
     setSonstiges("");
+    setIdee("");
     setZustimmung(false);
     setFehler([]);
     setVersucht(false);
@@ -690,7 +697,7 @@ function AnfrageFormular({ workshop }: { workshop: WorkshopArt }) {
             ))}
           </div>
           <p className="mt-3 text-[0.8rem] leading-relaxed text-stone">
-            Mehr als zwei?{" "}
+            Teilnahme ab {MINDESTALTER} Jahren. Mehr als zwei?{" "}
             <a href={KONTAKT_WORKSHOP_LINK} className={link}>
               Gruppenworkshop anfragen
             </a>
@@ -757,7 +764,8 @@ function AnfrageFormular({ workshop }: { workshop: WorkshopArt }) {
           </div>
         </fieldset>
 
-        {/* Snack-Brett (optional, kostet extra) */}
+        {/* Snack-Brett (optional, kostet extra) – nur bei Workshops mit Snack-Brett */}
+        {workshop.snack ? (
         <div className="mt-6">
           <p className={label}>Verpflegung</p>
           <p className="mt-2 text-[0.8rem] leading-relaxed text-stone">Getränke sind inklusive.</p>
@@ -799,6 +807,29 @@ function AnfrageFormular({ workshop }: { workshop: WorkshopArt }) {
             </label>
           ) : null}
         </div>
+        ) : null}
+
+        {/* Eigene Idee (optional) – nur bei Workshops, in denen man eigene Ideen umsetzen kann */}
+        {workshop.ideen ? (
+          <label className="mt-6 block">
+            <span className={label}>Eigene Idee (optional)</span>
+            <textarea
+              rows={3}
+              value={idee}
+              onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setIdee(e.target.value)}
+              placeholder="Hast du etwas Bestimmtes im Kopf? Beschreib es kurz."
+              maxLength={1500}
+              className={`${feld} resize-none`}
+            />
+            <span className="mt-1.5 block text-[0.75rem] leading-relaxed text-stone">
+              {IDEEN_TEXT.replace(/^Du hast eine eigene Idee\? /, "")} Fotos oder Skizzen kannst du mir an{" "}
+              <a href={`mailto:${ANFRAGE_EMAIL}`} className={link}>
+                {ANFRAGE_EMAIL}
+              </a>{" "}
+              schicken.
+            </span>
+          </label>
+        ) : null}
 
         {/* Sonstiges */}
         <label className="mt-5 block">
@@ -837,7 +868,7 @@ function AnfrageFormular({ workshop }: { workshop: WorkshopArt }) {
             <dd className="text-right font-display text-lg text-ink">{preis ? euro(preis.gesamt) : "–"}</dd>
           </dl>
           <p className="mt-2 text-[0.72rem] leading-relaxed text-stone">
-            Endpreis inkl. Material und Getränken. Gemäß §&nbsp;19 UStG wird keine Umsatzsteuer berechnet.
+            Endpreis inkl. {workshop.inklusive}. Gemäß §&nbsp;19 UStG wird keine Umsatzsteuer berechnet.
           </p>
         </div>
 
