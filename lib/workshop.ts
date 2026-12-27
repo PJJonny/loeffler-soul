@@ -130,7 +130,16 @@ export const ACCESSOIRE_ARTEN: AccessoireArt[] = [
     foto: "/accessoires-anhaenger.jpg",
     alt: "Herzförmiger Schlüsselanhänger aus rotem Leder mit umlaufender Handnaht und gesticktem Herz, mit Schlüsselring und Karabiner",
   },
-  { id: "taeschchen", titel: "Kleine Täschchen", text: "Mit Druckknopf, für Kleingeld, Kopfhörer oder was sonst lose herumfliegt." },
+  {
+    id: "taeschchen",
+    titel: "Kleine Täschchen",
+    text: "Mit Druckknopf, für Kleingeld, Kopfhörer oder was sonst lose herumfliegt.",
+    fotos: [
+      { src: "/accessoires-taeschchen.jpg", alt: "Kleines Täschchen aus braunem Leder mit runder Klappe und Druckknopf" },
+      { src: "/accessoires-taeschchen-farben.jpg", alt: "Drei kleine Ledertäschchen mit Druckknopf in Dunkelbraun, Cognac und Beige" },
+      { src: "/accessoires-taeschchen-offen.jpg", alt: "Geöffnetes Täschchen aus braunem Leder mit Münzen und Druckknopf" },
+    ],
+  },
   {
     id: "kartenhalter",
     titel: "Kartenhalter",
