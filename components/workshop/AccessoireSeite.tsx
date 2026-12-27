@@ -2,6 +2,7 @@ import Image from "next/image";
 import Reveal from "../Reveal";
 import { BewertungenKurz } from "./WorkshopBewertungen";
 import { FotoFolgt, Skizze } from "./Skizzen";
+import FotoWechsel from "./FotoWechsel";
 import type { Frage } from "./WorkshopSeite";
 import {
   ACCESSOIRE_ARTEN,
@@ -160,7 +161,9 @@ function Kachel({ art }: { art: AccessoireArt }) {
   return (
     <figure className="h-full">
       <div className="relative aspect-[4/5] overflow-hidden bg-sand">
-        {art.foto ? (
+        {art.fotos && art.fotos.length > 1 ? (
+          <FotoWechsel fotos={art.fotos} titel={art.titel} />
+        ) : art.foto ? (
           <Image src={art.foto} alt={art.alt ?? art.titel} fill sizes="(max-width: 640px) 50vw, 25vw" className="object-cover" />
         ) : (
           <>

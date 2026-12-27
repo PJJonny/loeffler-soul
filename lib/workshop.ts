@@ -112,7 +112,15 @@ export const ACCESSOIRES: WorkshopArt = {
   /workshops/accessoires). foto: Datei in /public (Seitenverhältnis 4:5).
   Ohne foto zeigt die Seite eine Zeichnung als Platzhalter (components/workshop/Skizzen.tsx).
 */
-export type AccessoireArt = { id: string; titel: string; text: string; foto?: string; alt?: string };
+export type AccessoireArt = {
+  id: string;
+  titel: string;
+  text: string;
+  foto?: string;
+  alt?: string;
+  /** Mehrere Fotos in einer Kachel (mit kleinen Vorschaubildern zum Umschalten) */
+  fotos?: { src: string; alt: string }[];
+};
 
 export const ACCESSOIRE_ARTEN: AccessoireArt[] = [
   {
@@ -136,8 +144,17 @@ export const ACCESSOIRE_ARTEN: AccessoireArt[] = [
     id: "lesezeichen",
     titel: "Lesezeichen",
     text: "Als Ecke, die über die Seite rutscht, oder ganz klassisch.",
-    foto: "/accessoires-lesezeichen.jpg",
-    alt: "Lesezeichen aus senfgelbem Leder in Hasenform mit Ohren, Niete und Naht",
+    fotos: [
+      { src: "/accessoires-lesezeichen.jpg", alt: "Lesezeichen aus senfgelbem Leder in Hasenform mit Ohren, Niete und Naht" },
+      {
+        src: "/accessoires-lesezeichen-fuchs.jpg",
+        alt: "Eck-Lesezeichen aus cognacfarbenem Leder in Fuchsform mit heller Handnaht auf einem Notizbuch",
+      },
+      {
+        src: "/accessoires-lesezeichen-herz.jpg",
+        alt: "Herzförmiges Eck-Lesezeichen aus rotem Leder mit Handnaht an der Ecke eines Notizbuchs",
+      },
+    ],
   },
   { id: "feuerzeug", titel: "Feuerzeugtaschen", text: "Eine Hülle aus Leder, auf Wunsch mit Anhänger." },
 ];
