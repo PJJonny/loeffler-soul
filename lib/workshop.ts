@@ -131,7 +131,7 @@ export const ACCESSOIRE_ARTEN: AccessoireArt[] = [
     titel: "Lesezeichen",
     text: "Als Ecke, die über die Seite rutscht, oder ganz klassisch.",
     foto: "/accessoires-lesezeichen.jpg",
-    alt: "Eck-Lesezeichen aus senfgelbem Leder in Tierform mit Ohren, Niete und Naht",
+    alt: "Lesezeichen aus senfgelbem Leder in Hasenform mit Ohren, Niete und Naht",
   },
   { id: "feuerzeug", titel: "Feuerzeugtaschen", text: "Eine Hülle aus Leder, auf Wunsch mit Anhänger." },
 ];
