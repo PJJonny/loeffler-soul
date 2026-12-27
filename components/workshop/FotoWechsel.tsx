@@ -1,18 +1,47 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useRef, useState } from "react";
+
+/** So weit (in Pixeln) muss waagerecht gewischt werden */
+const WISCH_MIN = 40;
 
 /*
   Mehrere Fotos in einer Kachel (z. B. die drei Lesezeichen): oben groß das
-  gewählte Foto, darunter kleine Vorschaubilder zum Antippen.
+  gewählte Foto, darunter kleine Vorschaubilder zum Antippen. Auf dem Handy
+  lässt sich auch wischen: nach links → nächstes Foto, nach rechts →
+  vorheriges (am Ende geht es wieder von vorne los). Senkrechtes Scrollen
+  der Seite bleibt möglich (touch-action: pan-y).
 */
 export type KachelFoto = { src: string; alt: string };
 
 export default function FotoWechsel({ fotos, titel }: { fotos: KachelFoto[]; titel: string }) {
   const [aktiv, setAktiv] = useState(0);
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const weiter = (schritt: number) => setAktiv((a) => (a + schritt + fotos.length) % fotos.length);
+
   return (
-    <div className="absolute inset-0">
+    <div
+      className="absolute inset-0 touch-pan-y select-none"
+      onTouchStart={(e) => {
+        const t = e.touches[0];
+        start.current = { x: t.clientX, y: t.clientY };
+      }}
+      onTouchEnd={(e) => {
+        const s = start.current;
+        start.current = null;
+        if (!s) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - s.x;
+        const dy = t.clientY - s.y;
+        if (Math.abs(dx) < WISCH_MIN || Math.abs(dx) < Math.abs(dy)) return;
+        weiter(dx < 0 ? 1 : -1);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowRight") weiter(1);
+        if (e.key === "ArrowLeft") weiter(-1);
+      }}
+    >
       {fotos.map((f, i) => (
         <Image
           key={f.src}
@@ -21,7 +50,8 @@ export default function FotoWechsel({ fotos, titel }: { fotos: KachelFoto[]; tit
           fill
           sizes="(max-width: 1024px) 50vw, 25vw"
           aria-hidden={i !== aktiv}
-          className={`object-cover transition-opacity duration-500 ${i === aktiv ? "opacity-100" : "opacity-0"}`}
+          draggable={false}
+          className={`pointer-events-none object-cover transition-opacity duration-500 ${i === aktiv ? "opacity-100" : "opacity-0"}`}
         />
       ))}
       <div
