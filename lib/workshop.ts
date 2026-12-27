@@ -123,7 +123,13 @@ export const ACCESSOIRE_ARTEN: AccessoireArt[] = [
     alt: "Herzförmiger Schlüsselanhänger aus rotem Leder mit umlaufender Handnaht und gesticktem Herz, mit Schlüsselring und Karabiner",
   },
   { id: "taeschchen", titel: "Kleine Täschchen", text: "Mit Druckknopf, für Kleingeld, Kopfhörer oder was sonst lose herumfliegt." },
-  { id: "kartenhalter", titel: "Kartenhalter", text: "Schmal und flach, für die Karten, die du wirklich brauchst." },
+  {
+    id: "kartenhalter",
+    titel: "Kartenhalter",
+    text: "Schmal und flach, für die Karten, die du wirklich brauchst.",
+    foto: "/accessoires-kartenhalter.jpg",
+    alt: "Flacher Kartenhalter aus Leder in Rot, Rosa und Beige mit heller Naht",
+  },
   { id: "brillenetui", titel: "Brillenetuis", text: "Eine weiche Hülle, in der deine Brille gut aufgehoben ist." },
   { id: "kabel", titel: "Kabelsortierer", text: "Hält Ladekabel und Kopfhörer zusammen, mit Druckknopf." },
   {
