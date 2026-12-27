@@ -36,7 +36,10 @@ const W = ACCESSOIRES;
 */
 
 /** Foto oben auf der Seite, z. B. "/accessoires-hero.jpg" – leer = Zeichnungen */
-const HERO_FOTO: { src: string; alt: string } | null = null;
+const HERO_FOTO: { src: string; alt: string } | null = {
+  src: "/accessoires-hero.jpg",
+  alt: "Eck-Lesezeichen aus cognacfarbenem Leder in Fuchsform mit heller Handnaht auf einem karierten Notizbuch",
+};
 
 const eyebrow = "mb-5 flex items-center gap-3 text-[0.7rem] uppercase tracking-eyebrow text-stone";
 const h2 = "font-display text-3xl font-normal leading-tight text-ink sm:text-4xl";
@@ -125,7 +128,7 @@ export function AccessoireEinstieg() {
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 45vw"
-                className="object-cover"
+                className="object-cover object-[50%_38%]"
               />
             ) : (
               <>
@@ -158,7 +161,7 @@ function Kachel({ art }: { art: AccessoireArt }) {
     <figure className="h-full">
       <div className="relative aspect-[4/5] overflow-hidden bg-sand">
         {art.foto ? (
-          <Image src={art.foto} alt={art.titel} fill sizes="(max-width: 640px) 50vw, 33vw" className="object-cover" />
+          <Image src={art.foto} alt={art.alt ?? art.titel} fill sizes="(max-width: 640px) 50vw, 25vw" className="object-cover" />
         ) : (
           <>
             <Skizze id={art.id} className="absolute inset-0 h-full w-full p-[12%]" />

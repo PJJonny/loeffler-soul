@@ -26,6 +26,7 @@ export const metadata: Metadata = {
     url: "/workshops/accessoires",
     title: `${TITEL} — LOEFFLER SOUL`,
     description: BESCHREIBUNG,
+    images: [{ url: "/workshop-accessoires-og.jpg", width: 1200, height: 630, alt: "Herzförmiges Lesezeichen aus rotem Leder an der Ecke eines Notizbuchs" }],
   },
 };
 

@@ -112,15 +112,27 @@ export const ACCESSOIRES: WorkshopArt = {
   /workshops/accessoires). foto: Datei in /public (Seitenverhältnis 4:5).
   Ohne foto zeigt die Seite eine Zeichnung als Platzhalter (components/workshop/Skizzen.tsx).
 */
-export type AccessoireArt = { id: string; titel: string; text: string; foto?: string };
+export type AccessoireArt = { id: string; titel: string; text: string; foto?: string; alt?: string };
 
 export const ACCESSOIRE_ARTEN: AccessoireArt[] = [
-  { id: "anhaenger", titel: "Schlüssel- und Taschenanhänger", text: "Für deinen Schlüsselbund oder als Schmuck an der Tasche." },
+  {
+    id: "anhaenger",
+    titel: "Schlüssel- und Taschenanhänger",
+    text: "Für deinen Schlüsselbund oder als Schmuck an der Tasche.",
+    foto: "/accessoires-anhaenger.jpg",
+    alt: "Schlüsselanhänger aus rotem Leder mit umlaufender Handnaht und gesticktem Herz, mit Schlüsselring und Karabiner",
+  },
   { id: "taeschchen", titel: "Kleine Täschchen", text: "Mit Druckknopf, für Kleingeld, Kopfhörer oder was sonst lose herumfliegt." },
   { id: "kartenhalter", titel: "Kartenhalter", text: "Schmal und flach, für die Karten, die du wirklich brauchst." },
   { id: "brillenetui", titel: "Brillenetuis", text: "Eine weiche Hülle, in der deine Brille gut aufgehoben ist." },
   { id: "kabel", titel: "Kabelsortierer", text: "Hält Ladekabel und Kopfhörer zusammen, mit Druckknopf." },
-  { id: "lesezeichen", titel: "Lesezeichen", text: "Als Ecke, die über die Seite rutscht, oder ganz klassisch." },
+  {
+    id: "lesezeichen",
+    titel: "Lesezeichen",
+    text: "Als Ecke, die über die Seite rutscht, oder ganz klassisch.",
+    foto: "/accessoires-lesezeichen.jpg",
+    alt: "Eck-Lesezeichen aus senfgelbem Leder in Tierform mit Ohren, Niete und Naht",
+  },
   { id: "feuerzeug", titel: "Feuerzeugtaschen", text: "Eine Hülle aus Leder, auf Wunsch mit Anhänger." },
 ];
 

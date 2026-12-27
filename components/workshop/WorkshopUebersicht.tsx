@@ -53,6 +53,13 @@ const BILDER: Record<string, LightboxItem> = {
     width: 1536,
     height: 1024,
   },
+  accessoires: {
+    src: "/workshop-accessoires.jpg",
+    alt: "Herzförmiges Eck-Lesezeichen aus rotem Leder mit Handnaht an der Ecke eines Notizbuchs",
+    caption: "Ein Lesezeichen aus dem Accessoire-Workshop",
+    width: 1448,
+    height: 965,
+  },
 };
 
 /* ---------------------------- Einstieg ---------------------------- */
