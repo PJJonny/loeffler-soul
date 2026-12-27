@@ -19,7 +19,7 @@ export default function FotoWechsel({ fotos, titel }: { fotos: KachelFoto[]; tit
           src={f.src}
           alt={f.alt}
           fill
-          sizes="(max-width: 640px) 50vw, 25vw"
+          sizes="(max-width: 1024px) 50vw, 25vw"
           aria-hidden={i !== aktiv}
           className={`object-cover transition-opacity duration-500 ${i === aktiv ? "opacity-100" : "opacity-0"}`}
         />

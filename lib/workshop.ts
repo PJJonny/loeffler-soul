@@ -156,7 +156,16 @@ export const ACCESSOIRE_ARTEN: AccessoireArt[] = [
       { src: "/accessoires-brillenetui-zu.jpg", alt: "Geschlossenes Brillenetui aus olivgrünem Leder mit umgewickeltem Lederband" },
     ],
   },
-  { id: "kabel", titel: "Kabelsortierer", text: "Hält Ladekabel und Kopfhörer zusammen, mit Druckknopf." },
+  {
+    id: "handyhuelle",
+    titel: "Handyhüllen",
+    text: "Zum Reinschieben, mit Lasche und Druckknopf, damit nichts herausrutscht.",
+    fotos: [
+      { src: "/accessoires-handyhuelle.jpg", alt: "Handyhülle aus braunem Leder mit heller Naht und Lasche mit Druckknopf" },
+      { src: "/accessoires-handyhuelle-seite.jpg", alt: "Handyhülle aus braunem Leder von der Seite, mit Handy darin und geschlossener Lasche" },
+      { src: "/accessoires-handyhuelle-offen.jpg", alt: "Handyhülle aus braunem Leder mit geöffneter Lasche, das Handy schaut oben heraus" },
+    ],
+  },
   {
     id: "lesezeichen",
     titel: "Lesezeichen",
@@ -173,7 +182,6 @@ export const ACCESSOIRE_ARTEN: AccessoireArt[] = [
       },
     ],
   },
-  { id: "feuerzeug", titel: "Feuerzeugtaschen", text: "Eine Hülle aus Leder, auf Wunsch mit Anhänger." },
 ];
 
 /** Eigene Ideen – erscheint auf der Seite, in den Fragen und beim Formularfeld */

@@ -150,12 +150,18 @@ export function AccessoireEinstieg() {
 
 /* ---------------------------- Was du machen kannst ---------------------------- */
 
-/** Achte Kachel: eigene Idee (führt zum Kasten „Eigene Idee?“) */
+/** Letzte Kachel: eigene Idee (führt zum Kasten „Eigene Idee?“) */
 const IDEE_KACHEL: AccessoireArt = {
   id: "idee",
   titel: "Deine eigene Idee",
   text: "Bring sie mit oder schick sie mir vorab.",
+  foto: "/accessoires-idee.jpg",
+  alt: "Zeichnung: Glühbirne über einem Stück Leder mit Ahle, dazu der Satz „Bringe deine eigene Idee mit“",
 };
+
+/** Kachelbreite: 2 pro Reihe, ab Desktop 4 pro Reihe – die letzte Reihe steht mittig */
+const kachelBreite =
+  "w-[calc((100%-1rem)/2)] sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-6rem)/4)]";
 
 function Kachel({ art }: { art: AccessoireArt }) {
   return (
@@ -164,7 +170,7 @@ function Kachel({ art }: { art: AccessoireArt }) {
         {art.fotos && art.fotos.length > 1 ? (
           <FotoWechsel fotos={art.fotos} titel={art.titel} />
         ) : art.foto ? (
-          <Image src={art.foto} alt={art.alt ?? art.titel} fill sizes="(max-width: 640px) 50vw, 25vw" className="object-cover" />
+          <Image src={art.foto} alt={art.alt ?? art.titel} fill sizes="(max-width: 1024px) 50vw, 25vw" className="object-cover" />
         ) : (
           <>
             <Skizze id={art.id} className="absolute inset-0 h-full w-full p-[12%]" />
@@ -202,17 +208,18 @@ export function AccessoireAuswahl() {
         </div>
 
         <Reveal delay={120}>
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4 lg:gap-x-8">
+          <ul className="flex flex-wrap justify-center gap-x-4 gap-y-10 sm:gap-x-6 lg:gap-x-8">
             {ACCESSOIRE_ARTEN.map((a) => (
-              <li key={a.id}>
+              <li key={a.id} className={kachelBreite}>
                 <Kachel art={a} />
               </li>
             ))}
-            <li>
-              <a href="#ideen" className="group block">
+            <li className={kachelBreite}>
+              <a href="#ideen" className="block transition-opacity hover:opacity-90">
                 <Kachel art={IDEE_KACHEL} />
               </a>
             </li>
+
           </ul>
         </Reveal>
 
@@ -266,7 +273,7 @@ export const FRAGEN_ACCESSOIRES: Frage[] = [
   },
   {
     f: "Was kann ich im Workshop machen?",
-    a: "Kleine Accessoires wie Schlüssel- und Taschenanhänger, kleine Täschchen, Kartenhalter, Brillenetuis, Kabelsortierer, Lesezeichen oder Feuerzeugtaschen. Gern setzen wir auch deine eigene Idee um, wenn sie sich im Workshop machen lässt.",
+    a: "Kleine Accessoires wie Schlüssel- und Taschenanhänger, kleine Täschchen, Kartenhalter, Brillenetuis, Handyhüllen oder Lesezeichen. Gern setzen wir auch deine eigene Idee um, wenn sie sich im Workshop machen lässt.",
   },
   {
     f: "Kann ich eine eigene Idee umsetzen?",
