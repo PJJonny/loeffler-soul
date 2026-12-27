@@ -55,8 +55,8 @@ const BILDER: Record<string, LightboxItem> = {
   },
   accessoires: {
     src: "/workshop-accessoires.jpg",
-    alt: "Herzförmiges Eck-Lesezeichen aus rotem Leder mit Handnaht an der Ecke eines Notizbuchs",
-    caption: "Ein Lesezeichen aus dem Accessoire-Workshop",
+    alt: "Zwei Brillenetuis aus olivgrünem Leder, eines geöffnet mit Sonnenbrille, eines mit Lederband verschlossen",
+    caption: "Brillenetuis aus dem Accessoire-Workshop",
     width: 1448,
     height: 965,
   },
