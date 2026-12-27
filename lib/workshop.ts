@@ -120,7 +120,7 @@ export const ACCESSOIRE_ARTEN: AccessoireArt[] = [
     titel: "Schlüssel- und Taschenanhänger",
     text: "Für deinen Schlüsselbund oder als Schmuck an der Tasche.",
     foto: "/accessoires-anhaenger.jpg",
-    alt: "Schlüsselanhänger aus rotem Leder mit umlaufender Handnaht und gesticktem Herz, mit Schlüsselring und Karabiner",
+    alt: "Herzförmiger Schlüsselanhänger aus rotem Leder mit umlaufender Handnaht und gesticktem Herz, mit Schlüsselring und Karabiner",
   },
   { id: "taeschchen", titel: "Kleine Täschchen", text: "Mit Druckknopf, für Kleingeld, Kopfhörer oder was sonst lose herumfliegt." },
   { id: "kartenhalter", titel: "Kartenhalter", text: "Schmal und flach, für die Karten, die du wirklich brauchst." },
