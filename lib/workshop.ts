@@ -147,7 +147,15 @@ export const ACCESSOIRE_ARTEN: AccessoireArt[] = [
     foto: "/accessoires-kartenhalter.jpg",
     alt: "Flacher Kartenhalter aus Leder in Rot, Rosa und Beige mit heller Naht",
   },
-  { id: "brillenetui", titel: "Brillenetuis", text: "Eine weiche Hülle, in der deine Brille gut aufgehoben ist." },
+  {
+    id: "brillenetui",
+    titel: "Brillenetuis",
+    text: "Eine weiche Hülle, in der deine Brille gut aufgehoben ist.",
+    fotos: [
+      { src: "/accessoires-brillenetui.jpg", alt: "Geöffnetes Brillenetui aus olivgrünem Leder mit Sonnenbrille und heller Naht" },
+      { src: "/accessoires-brillenetui-zu.jpg", alt: "Geschlossenes Brillenetui aus olivgrünem Leder mit umgewickeltem Lederband" },
+    ],
+  },
   { id: "kabel", titel: "Kabelsortierer", text: "Hält Ladekabel und Kopfhörer zusammen, mit Druckknopf." },
   {
     id: "lesezeichen",
